@@ -25,7 +25,15 @@ async function parse(file) {
   catch { throw new Error('文件无法读取，请选择有效的 JSON 文件。') }
   if (backup?.app !== 'my-tab') throw new Error('这不是 My Tab 配置文件。')
   if (backup.schema !== 1 || typeof backup.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(backup.version)) throw new Error('备份格式版本不兼容。')
-  return validate(backup.data)
+  const config = validate(backup.data)
+  const sources = new Set(config.shortcuts.map(s => s.customIcon?.src).filter(Boolean))
+  for (const src of sources) {
+    const image = new Image()
+    image.src = src
+    try { await image.decode() } catch { throw new Error('备份包含损坏的图标。') }
+    if (image.naturalWidth > 192 || image.naturalHeight > 192) throw new Error('备份图标尺寸过大。')
+  }
+  return config
 }
 
 export function openData(back) {

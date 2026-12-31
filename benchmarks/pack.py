@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/'dist'
 version = json.loads((ROOT/'manifest.json').read_text(encoding='utf8'))['version']
-files = ['index.html','manifest.json','home.js','search.js','settings.js','editor.js','data.js','store.js','data.css','vue.js']
+files = ['index.html','manifest.json','home.js','search.js','settings.js','editor.js', 'editor.css','data.js','store.js','data.css','vue.js']
 files += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'icons').glob('*.svg'))]
 tools = ['README.md','run.bat','run.py','measure.py','probe.js','report.py','report.html',
          'baseline.json','requirements.txt']

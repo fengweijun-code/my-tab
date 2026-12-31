@@ -317,3 +317,18 @@ time[hidden] { visibility: hidden; }
 #manage { width: 100%; font: inherit; color: inherit; }
 #manage span { color: #687385; font: 22px system-ui; }
 #manage:hover { color: #2563ce; }
+
+[data-shape] {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #dce1e7;
+  border-radius: 50%;
+  background: white;
+}
+[data-shape] img { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; }
+[data-shape="rounded"] { border-radius: 25%; }
+nav span[data-shape="plain"], .icon-preview[data-shape="plain"] {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}

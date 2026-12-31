@@ -122,6 +122,18 @@ function loadIcon(tile, item) {
   }
 
   tile.append(icon)
+  if (item.customIcon) {
+    const { src, shape, zoom, x, y } = item.customIcon
+    tile.dataset.shape = shape
+    icon.style.transform = 'translate(' + x + '%, ' + y + '%) scale(' + zoom / 100 + ')'
+    icon.onerror = () => {
+      delete tile.dataset.shape
+      tile.replaceChildren()
+      loadIcon(tile, { ...item, customIcon: null })
+    }
+    icon.src = src
+    return
+  }
   const host = new URL(item.url).hostname.replace(/\.$/, '')
   const domain = host.split('.').slice(-2).join('.')
   const brand = brands.get(domain === 'google.com' ? host : domain)

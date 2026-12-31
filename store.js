@@ -37,7 +37,17 @@ export function validate(data) {
     try { url = new URL(s.url) } catch { throw new Error(invalid) }
     check(!url.username && !url.password && url.hostname, invalid)
     links.add(s.id)
-    return { id:s.id, name:s.name, url:url.href, group:s.group }
+    const site = { id:s.id, name:s.name, url:url.href, group:s.group }
+    if (s.customIcon != null) {
+      const { src, shape, zoom, x, y } = s.customIcon
+      check(typeof src === 'string' && src.length <= 32768 &&
+        /^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(src) &&
+        ['circle', 'rounded', 'plain'].includes(shape) &&
+        [zoom,x,y].every(Number.isInteger) && zoom >= 50 && zoom <= 250 &&
+        Math.abs(x) <= 45 && Math.abs(y) <= 45, '第 ' + (index+1) + ' 个网站的图标无效。')
+      site.customIcon = { src, shape, zoom, x, y }
+    }
+    return site
   })
   return { groups, shortcuts, preferences:{searchEngine:prefs.searchEngine, showClock:prefs.showClock} }
 }

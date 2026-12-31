@@ -88,7 +88,7 @@ const page = `<!doctype html>
 const out = 'dist'
 await mkdir(out, { recursive: true })
 await writeFile(out + '/index.html', page)
-for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js', 'settings.js', 'data.js', 'store.js', 'data.css']) {
+for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'data.js', 'store.js', 'data.css']) {
   await copyFile(file, out + '/' + file)
 }
 await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', out + '/vue.js')
