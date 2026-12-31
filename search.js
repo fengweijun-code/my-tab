@@ -14,7 +14,7 @@ const input = trigger.form.querySelector('input')
 const key = 'searchEngine'
 let current
 
-function apply(name) {
+export function apply(name) {
   const engine = engines.find(([label]) => label === name) ?? engines[0]
   const [label, action, parameter] = engine
   current = label
@@ -88,7 +88,11 @@ window.addEventListener('storage', event => {
 })
 apply(localStorage.getItem(key))
 
-export function choose(label) {
-  apply(label)
-  localStorage.setItem(key, label)
+export async function choose(label) {
+  try {
+    const { changePreference } = await import('./store.js')
+    await changePreference({ searchEngine: label })
+  } catch {
+    document.querySelector('#error').textContent = '搜索引擎保存失败，请检查本地存储空间。'
+  }
 }

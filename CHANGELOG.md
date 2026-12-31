@@ -6,6 +6,25 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.6.0 (2026-12-31)
+
+#### 新增功能
+- **数据管理模块（`data.js` / `data.css` / `store.js`）**：
+  - 在设置面板新增「数据管理 ›」入口（`#manage`），按需动态加载 `data.js` 并注入 `data.css`，支持返回设置页；不增加任何扩展权限。
+  - **导出与导入 JSON**：导出当前配置（不含快照历史）为 `my-tab-<version>-<YYYY-MM-DD>.json`（`app: "my-tab"`、`schema: 1`）；导入限制 `10 MiB` 以内并自动去除 UTF-8 BOM，严格校验格式标识、版本号、分组/网站字段、唯一性、HTTP(S) 协议（禁含登录凭据）、图标与偏好设置，仅重建白名单字段写入存储。
+  - **预览与双导入模式**：写入前展示操作后摘要与影响说明；「合并导入」按名称匹配分组、为新分组（`isDefault: false`）与新网站重新生成 UUID、跳过同组同网址重复项并保留本机偏好与默认分组；「覆盖导入」完整替换为文件内的分组、顺序、网站与偏好（文件内若含同组重复网址会予以提示），生效后切换至新默认分组。
+  - **自动快照与恢复默认**：每次配置变更前自动在本地保留最近 3 份快照（含时间、变更原因与摘要），支持预览恢复；「恢复默认设置」预览清空网站并重置为默认分组与偏好，同时保留快照历史。数据仅存本机，卸载前请主动导出。
+  - **并发与写入保护**：`store.js` 通过 `navigator.locks`（`my-tab-config`）串行化写入，并校验 `expected` 状态防止跨标签页陈旧预览覆盖新数据；偏好（`searchEngine`、`showClock`）迁入 `chrome.storage.local` 统一同步（移除原 `clockchange` 自定义事件），存储不可用时降级为 `localStorage`，保存失败时提示错误并回滚复选框状态。
+
+#### 图标与快捷入口（`icons/` / `home.js`）
+- 优化全部 8 个内置品牌 SVG（`baidu`、`bilibili`、`douyin`、`github`、`google`、`twitch`、`youtube`、`zhihu`）的轮廓、留白与路径：`google.svg` 统一为 `viewBox="0 0 32 32"`，`douyin.svg` 改为单色圆角音符，`baidu` / `twitch` / `youtube` / `zhihu` 改用 `evenodd` 填充轮廓。
+- `home.js` 的 `brands` 映射新增 `twitch.tv` 与 `baidu.com`，快捷入口直接复用本地 SVG 图标。
+
+#### 测试与构建（`tests/` / `build.mjs` / `benchmarks/pack.py` / `manifest.json` / `package.json`）
+- 新增 `tests/data_management.py` 端到端 Playwright 测试脚本（隔离临时 Chrome 配置），覆盖导出、非法输入拦截、合并幂等、重置取消与确认、快照恢复、覆盖导入、并发冲突拦截与刷新持久化。
+- `build.mjs` 与 `benchmarks/pack.py` 纳入 `data.js`、`store.js`、`data.css`；`pack.py` 生成的 `README.txt` 增加卸载前导出备份提醒。
+- `manifest.json` 与 `package.json` 版本号由 `0.5.0` 升级至 `0.6.0`（按 `VERSIONING.md` 规则新增独立数据管理模块定级次版本）。
+
 ## v0.5.0 (2026-12-31)
 
 #### 新增功能

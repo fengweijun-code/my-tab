@@ -1,3 +1,12 @@
+import { apply } from './search.js'
+
+export function syncPreferences({ searchEngine, showClock }) {
+  localStorage.setItem('searchEngine', searchEngine)
+  localStorage.setItem('hideClock', showClock ? '0' : '1')
+  apply(searchEngine)
+  syncClock()
+}
+
 const clock = document.querySelector('time')
 const settings = document.querySelector('#settings')
 settings.onclick = async () => (await import('./settings.js')).openSettings()
@@ -6,7 +15,6 @@ function syncClock() {
   tick()
 }
 window.addEventListener('storage', e => { if (e.key === 'hideClock') syncClock() })
-window.addEventListener('clockchange', syncClock)
 let timer
 function tick() {
   clearTimeout(timer)
@@ -22,7 +30,7 @@ const nav = document.querySelector('nav')
 const add = document.querySelector('#add')
 const rail = document.querySelector('#groups')
 const legacyHome = { id: 'home', name: '常用', icon: '主页' }
-const defaults = [
+export const defaults = [
   { id: 'dev', name: '开发', icon: '代码' },
   { id: 'study', name: '学习', icon: '书本' },
   { id: 'play', name: '娱乐', icon: '游戏' },
@@ -56,9 +64,13 @@ async function edit(item) {
 }
 
 async function save(shortcuts, updatedGroups) {
+  const expected = { groups, shortcuts: items }
   const changes = { shortcuts }
   if (updatedGroups) changes.groups = updatedGroups
-  if (storage) await storage.set(changes)
+  if (storage) {
+    const { commit } = await import('./store.js')
+    await commit(changes, updatedGroups ? '删除分组' : '网站变更', expected)
+  }
   else {
     localStorage.setItem('shortcuts', JSON.stringify(shortcuts))
     if (updatedGroups) localStorage.setItem('groups', JSON.stringify(updatedGroups))
@@ -72,7 +84,7 @@ const brands = new Map([
   ['bilibili.com', 'bilibili'], ['b23.tv', 'bilibili'],
   ['douyin.com', 'douyin'], ['github.com', 'github'],
   ['youtube.com', 'youtube'], ['youtu.be', 'youtube'],
-  ['zhihu.com', 'zhihu'], ['google.com', 'google'], ['www.google.com', 'google']
+  ['twitch.tv', 'twitch'], ['baidu.com', 'baidu'], ['zhihu.com', 'zhihu'], ['google.com', 'google'], ['www.google.com', 'google']
 ])
 
 async function favicon(pageUrl) {
@@ -184,7 +196,7 @@ function upgrade(previous, shortcuts) {
 async function init() {
   const pending = JSON.parse(localStorage.getItem('shortcuts') || '[]')
   const localGroups = JSON.parse(localStorage.getItem('groups'))
-  const data = storage ? await storage.get(['groups', 'shortcuts']) : {}
+  const data = storage ? await storage.get(['groups', 'shortcuts', 'preferences']) : {}
   const saved = data.shortcuts ?? []
   const shortcuts = [...saved, ...pending.filter(p => !saved.some(s => s.id === p.id))]
   const previous = data.groups ?? localGroups ?? [legacyHome, ...defaults]
@@ -196,7 +208,10 @@ async function init() {
     if (Object.keys(changes).length) await storage.set(changes)
     if (pending.length) localStorage.removeItem('shortcuts')
     if (localGroups) localStorage.removeItem('groups')
+    if (data.preferences && (data.preferences.searchEngine !== localStorage.getItem('searchEngine') ||
+        data.preferences.showClock === clock.hidden)) syncPreferences(data.preferences)
     storage.onChanged.addListener(changes => {
+      if (changes.preferences?.newValue) syncPreferences(changes.preferences.newValue)
       if (changes.groups) setGroups(changes.groups.newValue ?? defaults)
       if (changes.shortcuts) render(changes.shortcuts.newValue ?? [])
     })
@@ -213,7 +228,7 @@ async function init() {
   add.onclick = () => edit()
 }
 
-const paths = {
+export const paths = {
   '主页': 'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
   '代码': 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
   '书本': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
@@ -242,6 +257,10 @@ function groupOf(item) {
   return groups.some(g => g.id === item.group) ? item.group : groups[0].id
 }
 
+export function showDefault() {
+  selectGroup((groups.find(g => g.isDefault) ?? groups[0]).id)
+}
+
 function selectGroup(id) {
   active = id
   for (const button of rail.querySelectorAll('[data-group]')) {
@@ -252,7 +271,11 @@ function selectGroup(id) {
 }
 
 async function updateGroups(next) {
-  if (storage) await storage.set({ groups: next })
+  const expected = { groups }
+  if (storage) {
+    const { commit } = await import('./store.js')
+    await commit({ groups: next }, '分组变更', expected)
+  }
   else localStorage.setItem('groups', JSON.stringify(next))
   setGroups(next)
 }

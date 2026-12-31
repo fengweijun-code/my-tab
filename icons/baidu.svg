@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#2932e1">
-  <ellipse cx="4" cy="12" rx="3.3" ry="5"/>
-  <ellipse cx="11.5" cy="6" rx="3.4" ry="5.2"/>
-  <ellipse cx="21" cy="6" rx="3.4" ry="5.2" transform="rotate(14 21 6)"/>
-  <ellipse cx="28" cy="13" rx="3.3" ry="5" transform="rotate(10 28 13)"/>
-  <path d="M3 25c0-3 3-5 6-8 5-7 9-7 14 0 3 4 6 5 6 9 0 8-9 4-13 4S3 34 3 25"/>
-  <path fill="none" stroke="white" stroke-width="1.8" d="M15 17v10h-3a3 3 0 0 1 0-6h3m3 0v4q0 2 2 2h2v-6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <g fill="#2932e1">
+    <ellipse cx="4.4" cy="12.6" rx="3.1" ry="4.6" transform="rotate(-12 4.4 12.6)"/>
+    <ellipse cx="11.5" cy="6.4" rx="3.35" ry="5.1" transform="rotate(-5 11.5 6.4)"/>
+    <ellipse cx="20.8" cy="6.4" rx="3.25" ry="5.1" transform="rotate(14 20.8 6.4)"/>
+    <ellipse cx="27.7" cy="13" rx="3.05" ry="4.65" transform="rotate(12 27.7 13)"/>
+    <path d="M16 12.3c3.3 0 4.8 2.8 7 5.4 2.4 2.8 5.7 4.1 5.7 8 0 3.4-2.4 5.3-5.4 5.3-2.5 0-4.6-1.2-7.3-1.2S11.2 31 8.7 31c-3 0-5.4-1.9-5.4-5.3 0-3.9 3.3-5.2 5.7-8 2.2-2.6 3.7-5.4 7-5.4Z"/>
+  </g>
+  <path fill="white" fill-rule="evenodd" d="M13 17h2v10h-3.6a3.5 3.5 0 0 1 0-7H13Zm0 5h-1.6a1.5 1.5 0 0 0 0 3H13Zm4-2h2v4q0 1 1 1h1.5v-5h2v7H20q-3 0-3-3Z"/>
 </svg>

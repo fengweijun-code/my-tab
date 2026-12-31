@@ -1,0 +1,19 @@
+.data { width: min(380px, 78vw); }
+.data small { display: block; }
+.data small { color: #657287; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.data .summary { padding: 14px; background: #f3f7fe; border-radius: 12px; margin: 12px 0; }
+.data strong { display: block; margin-bottom: 4px; }
+.data .transfer, #history > div { display: flex; gap: 10px; }
+.data .transfer button, #history button {
+  font: inherit; border-radius: 9px; padding: 9px 12px; color: #245cba; background: #edf3ff;
+}
+.data .transfer button { flex: 1; }
+.data .transfer button:hover, #history button:hover { background: #deebff; }
+.data h3 { font-size: 15px; margin: 22px 0 6px; }
+.data [role=status] { color: #137459; }
+.data p:empty { display: none; }
+.data .impact { line-height: 1.65; }
+#history { color: #647084; margin-top: 8px; font-size: 13px; }
+#history > div { align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #edf0f5; }
+#history b { font-weight: 500; color: #333; }
+#reset-data { font: inherit; margin-top: 20px; color: #b32d32; }

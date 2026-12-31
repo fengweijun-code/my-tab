@@ -313,3 +313,7 @@ time[hidden] { visibility: hidden; }
   #groups { max-width: calc(100vw - 90px); left: calc(50% + 24px); max-height: 54px; }
   #settings { left: 8px; bottom: 19px; }
 }
+
+#manage { width: 100%; font: inherit; color: inherit; }
+#manage span { color: #687385; font: 22px system-ui; }
+#manage:hover { color: #2563ce; }

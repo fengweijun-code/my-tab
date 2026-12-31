@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/'dist'
 version = json.loads((ROOT/'manifest.json').read_text(encoding='utf8'))['version']
-files = ['index.html','manifest.json','home.js','search.js','settings.js','editor.js','vue.js']
+files = ['index.html','manifest.json','home.js','search.js','settings.js','editor.js','data.js','store.js','data.css','vue.js']
 files += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'icons').glob('*.svg'))]
 tools = ['README.md','run.bat','run.py','measure.py','probe.js','report.py','report.html',
          'baseline.json','requirements.txt']
@@ -24,6 +24,7 @@ with ZipFile(path, 'w', ZIP_DEFLATED) as out:
     out.writestr('README.txt', (
         'My Tab v' + version + '\n\n'
         '安装：解压后在 Chrome 打开 chrome://extensions/，开启开发者模式，点击“加载已解压的扩展程序”，选择 dist 文件夹。\n'
+        '备份：左下角设置 → 数据管理。卸载前请导出 JSON，备份含网址，请妥善保管。\n'
         '可选测速：双击 benchmarks/run.bat，环境准备与操作说明见 benchmarks/README.md。\n'
     ).encode('utf-8-sig'))
 with ZipFile(path) as z:

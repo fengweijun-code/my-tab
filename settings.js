@@ -13,6 +13,7 @@ export function openSettings() {
     </header>
     <label class="preference">显示时钟<input type="checkbox"></label>
     <label class="preference">搜索引擎<select></select></label>
+    <button id="manage" class="preference">数据管理 <span aria-hidden="true">›</span></button>
     <div class="version">My Tab · v${version}</div>`
   if (reloadNeeded) {
     const hint = document.createElement('p')
@@ -21,9 +22,20 @@ export function openSettings() {
   }
   const toggle = dialog.querySelector('input')
   toggle.checked = !document.querySelector('time').hidden
-  toggle.onchange = () => {
-    localStorage.setItem('hideClock', toggle.checked ? '0' : '1')
-    window.dispatchEvent(new Event('clockchange'))
+  toggle.onchange = async () => {
+    try {
+      const { changePreference } = await import('./store.js')
+      await changePreference({ showClock: toggle.checked })
+    } catch {
+      toggle.checked = !toggle.checked
+      alert('时钟设置保存失败，请检查本地存储空间。')
+    }
+  }
+  dialog.querySelector('#manage').onclick = async () => {
+    const { openData } = await import('./data.js')
+    dialog.close()
+    dialog.remove()
+    openData(openSettings)
   }
   const select = dialog.querySelector('select')
   for (const [name] of engines) select.add(new Option(name, name))
