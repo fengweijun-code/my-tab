@@ -1,11 +1,71 @@
 body {
   margin: 0;
-  height: 100dvh;
+  font: 14px "Segoe UI", system-ui, sans-serif;
+  color: #333;
+}
+main {
+  width: min(584px, 90vw);
+  margin: max(24px, calc(43dvh - 138px)) auto 40px;
+}
+time {
+  display: block;
+  text-align: center;
+  height: 88px;
+  font: 300 72px/88px "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 23px;
+}
+nav {
+  margin-top: 36px;
+  min-height: 190px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 24px 16px;
+}
+nav > * {
   display: grid;
   place-items: center;
-  background: #fafbfc;
+  gap: 9px;
+  width: 84px;
+  color: #404550;
+  text-decoration: none;
+  font: 13px/18px "Segoe UI", system-ui, sans-serif;
 }
-form {
+nav span {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 50%;
+  border: 1px solid #dce1e7;
+  width: 56px;
+  height: 56px;
+  font-size: 22px;
+}
+nav small {
+  width: 100%;
+  text-align: center;
+  font-size: inherit;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#add span {
+  background: transparent;
+  border-color: #bfc6d0;
+  color: #758091;
+}
+nav a:hover span, #add:hover span { background: #eef1f5; }
+nav .target span { outline: 2px solid #96b8ee; }
+button {
+  background: transparent;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+main form {
   box-sizing: border-box;
   width: min(584px, 90vw);
   display: flex;
@@ -17,11 +77,11 @@ form {
   border: 1px solid #dfe3e8;
   box-shadow: 0 3px 12px #15294a0a;
 }
-form:focus-within {
+main form:focus-within {
   border-color: #96b8ee;
   box-shadow: 0 3px 16px #234e9814;
 }
-input {
+main input {
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -31,7 +91,7 @@ input {
   border: none;
   outline: none;
 }
-button {
+main form button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -42,4 +102,30 @@ button {
   color: #5f6368;
   cursor: pointer;
 }
-button:hover { background: #f1f4f9; }
+main form button:hover { background: #f1f4f9; }
+dialog {
+  border: none;
+  border-radius: 18px;
+  padding: 26px;
+  width: min(340px, 75vw);
+  color: inherit;
+  box-shadow: 0 12px 48px #14243b22;
+}
+dialog::backdrop { background: #17253b30; }
+h2 { font-size: 18px; margin: 0 0 22px; }
+label { display: block; margin: 14px 0; }
+dialog input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  font: inherit;
+}
+footer { display: flex; justify-content: end; gap: 8px; margin-top: 24px; }
+footer button { font: inherit; border-radius: 8px; padding: 8px 16px; background: #f1f4f9; }
+footer button:last-child { color: white; background: #2563ce; }
+.delete { margin-right: auto; background: transparent; color: #b32d32; }
+#error { text-align: center; color: #b32d32; }
