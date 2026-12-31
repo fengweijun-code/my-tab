@@ -8,7 +8,18 @@ const changelog = await readFile('CHANGELOG.md', 'utf8')
 const [latest, previous] = Array.from(
   changelog.matchAll(/^## v(\S+)/gm), match => match[1]
 )
-if (!latest || version !== pkg.version || version !== latest) {
+const parseVersion = value => {
+  const match = value?.match(/^(\d+\.\d+\.\d+)(?:r([2-9]\d*|1\d+)?)?$/)
+  if (!match) return null
+  return {
+    base: match[1],
+    rev: match[1] === value ? 0 : (match[2] ? Number(match[2]) : 1),
+    parts: match[1].split('.').map(Number)
+  }
+}
+
+const current = parseVersion(latest)
+if (!current || version !== pkg.version || version !== current.base) {
   throw new Error(
     `Version mismatch: manifest.json=${version}, package.json=${pkg.version}, CHANGELOG.md=${latest}`
   )
@@ -16,14 +27,25 @@ if (!latest || version !== pkg.version || version !== latest) {
 
 // Validate the newest release only. Historical entries may skip versions.
 if (previous) {
-  const [major, minor, patch] = previous.split('.').map(Number)
-  const allowed = [
-    [major, minor, patch + 1],
-    [major, minor + 1, 0],
-    [major + 1, 0, 0]
-  ].map(parts => parts.join('.'))
-  if (!allowed.includes(version)) {
-    throw new Error(`Invalid version after ${previous}. Expected one of: ${allowed.join(', ')}`)
+  const prev = parseVersion(previous)
+  if (!prev) {
+    throw new Error(`Invalid previous version in CHANGELOG.md: ${previous}`)
+  }
+  if (current.rev > 0) {
+    if (current.base !== prev.base || current.rev !== prev.rev + 1) {
+      const expected = prev.rev === 0 ? `${prev.base}r` : `${prev.base}r${prev.rev + 1}`
+      throw new Error(`Invalid rule revision after ${previous}. Expected: ${expected}`)
+    }
+  } else {
+    const [major, minor, patch] = prev.parts
+    const allowed = [
+      [major, minor, patch + 1],
+      [major, minor + 1, 0],
+      [major + 1, 0, 0]
+    ].map(parts => parts.join('.'))
+    if (!allowed.includes(current.base)) {
+      throw new Error(`Invalid version after ${previous}. Expected one of: ${allowed.join(', ')}`)
+    }
   }
 }
 
