@@ -1,6 +1,6 @@
 {
   "name": "my-tab",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "scripts": { "build": "node build.mjs" },
   "devDependencies": { "vue": "3.5.17" }

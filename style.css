@@ -170,3 +170,81 @@ footer button:last-child { color: white; background: #2563ce; }
   margin-left: auto;
   color: #2563ce;
 }
+
+#groups {
+  position: fixed;
+  z-index: 2;
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 64px);
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 6px;
+  gap: 6px;
+  border: 1px solid #e5e9ef;
+  border-radius: 19px;
+  background: white;
+  box-shadow: 0 3px 14px #23395808;
+}
+#groups button, .symbols button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #687385;
+}
+#groups svg, .symbols svg {
+  pointer-events: none;
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+#groups button:hover, .symbols button:hover { background: #f2f5f9; }
+#groups [aria-pressed=true], .symbols [aria-pressed=true], #groups button.target {
+  color: #2563ce;
+  background: #eaf2ff;
+}
+#groups button.target { outline: 2px solid #96b8ee; }
+#new-group { position: relative; margin-top: 9px; }
+#new-group::before {
+  content: "";
+  position: absolute;
+  width: 24px;
+  top: -8px;
+  border-top: 1px solid #e3e7ed;
+}
+#group-tip {
+  position: fixed;
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: white;
+  background: #303946;
+  pointer-events: none;
+}
+dialog fieldset { margin: 0; padding: 0; border: 0; }
+.symbols { display: grid; grid-template-columns: repeat(5,1fr); gap: 5px; margin-top: 10px; }
+dialog [role=alert] { color: #b32d32; }
+@media (max-width: 780px) {
+  main { margin-bottom: 100px; }
+  #groups {
+    top: auto;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    max-width: 92vw;
+  }
+  #new-group { margin: 0 0 0 9px; }
+  #new-group::before { left: -8px; top: 8px; height: 24px; width: 0; border: 0; border-left: 1px solid #e3e7ed; }
+}

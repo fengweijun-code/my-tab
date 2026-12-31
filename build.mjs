@@ -24,6 +24,7 @@ const page = `<!doctype html>
   <style>${css}</style>
 </head>
 <body>
+  <aside id="groups" aria-label="快捷入口分组"></aside>
   <main>
     <time aria-label="本地时间"></time>
     ${search}
