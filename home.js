@@ -1,14 +1,22 @@
 const clock = document.querySelector('time')
+const settings = document.querySelector('#settings')
+settings.onclick = async () => (await import('./settings.js')).openSettings()
+function syncClock() {
+  clock.hidden = localStorage.getItem('hideClock') === '1'
+  tick()
+}
+window.addEventListener('storage', e => { if (e.key === 'hideClock') syncClock() })
+window.addEventListener('clockchange', syncClock)
 let timer
 function tick() {
   clearTimeout(timer)
-  if (document.hidden) return
+  if (clock.hidden || document.hidden) return
   const now = new Date()
   clock.textContent = now.toTimeString().slice(0, 5)
   timer = setTimeout(tick, 60000 - now.getTime() % 60000)
 }
 document.addEventListener('visibilitychange', tick)
-tick()
+syncClock()
 
 const nav = document.querySelector('nav')
 const add = document.querySelector('#add')

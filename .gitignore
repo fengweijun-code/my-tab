@@ -1,2 +1,7 @@
 node_modules/
 dist/
+
+benchmarks/mytab-*/
+benchmarks/__pycache__/
+benchmarks/.venv/
+my-tab-*.zip

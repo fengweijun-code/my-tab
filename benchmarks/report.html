@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Tab · 性能报告</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vh 5vw;max-width:1090px;background:#f5f7fa;color:#19263d;font:14px/1.65 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}strong{color:#2463c4}h1{font-size:30px;margin:8px 0}p,small{color:#54647c}
+button,label{border:1px solid #dce4ef;background:white;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover,label:hover{background:#edf4ff}button.active{color:white;background:#245fc1}
+section{margin-top:20px;background:white;padding:20px;border:1px solid #e1e7ef;border-radius:18px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{text-align:right;padding:13px 10px;border-bottom:1px solid #edf0f6}
+th{font-size:13px;color:#53627b}td:first-child,th:first-child{text-align:left}
+i{display:block;height:5px;background:#5686dc;border-radius:4px;margin-top:4px}
+em{color:#b25222;font-style:normal}#note{font-size:13px}.row{justify-content:space-between}
+</style>
+<header><strong>MY TAB　/　性能报告</strong><nav>
+<label>导入对照 JSON<input hidden type="file" accept=".json"></label>
+<button id="json">导出 JSON</button><button id="html">保存 HTML</button></nav></header>
+<h1></h1><p id="env"></p><nav id="tabs"></nav>
+<section><div class="row"><b id="title"></b><small id="ref"></small></div>
+<table><thead><tr><th>指标</th><th>P50</th><th>P95</th><th>最大值</th><th>对照 P50</th><th>变化</th></tr></thead><tbody></tbody></table>
+<p id="note"></p></section>
+<p>耗时单位为 ms。蓝条显示各项中位数相对自身最大值的比例。变化按中位数计算，正数表示数值增加。跨设备或跨浏览器版本的数据仅供参考。</p>
+<p>打开耗时包含测试驱动开销。输入就绪指脚本成功写入并读回文本。分组切换包含两次动画帧等待。堆内存反映执行环境的采样，可能包含多个标签页，受垃圾回收影响。实际操作体验仍需人工验证。</p>
+<p id="life"></p>
+<script id="payload" type="application/json">/*PAYLOAD*/</script>
+<script>
+const $=s=>document.querySelector(s)
+const [data,baseline]=JSON.parse($('#payload').textContent)
+let ref=baseline, selected=Object.keys(data.cases)[0]
+const names={offline:'断网日常',multi:'20 页 · 切换',memory:'切换前后',empty:'空白',light:'轻度',daily:'日常',heavy:'重度',large:'千站点',single:'单组压力',native:'Chrome 原生'}
+const labels={before:'切换前堆（MiB）',after:'切换后堆（MiB）',fcp:'首次内容绘制',input:'输入就绪',ready:'核心 DOM 就绪',icons:'图标与布局',switch:'切换分组',tab:'自动打开至 DOM 加载',heap:'JS 堆（MiB）',cls:'布局偏移',requests:'HTTP(S) 请求数'}
+const fmt=n=>Number.isFinite(n)?+n.toFixed(4):'—'
+function stats(rows,key) {
+  if(!rows) return []
+  if(!Array.isArray(rows)) return Array.isArray(rows[key])?rows[key]:[]
+  const v=rows.map(r=>r[key]).filter(Number.isFinite).sort((a,b)=>a-b)
+  const n=v.length
+  return n?[(v[Math.floor((n-1)/2)]+v[Math.floor(n/2)])/2,v[Math.ceil(n*.95)-1],v[n-1]]:[]
+}
+function draw(){
+  const rows=data.cases[selected]
+  $('#title').textContent=names[selected]+' · '+rows.length+' 轮'
+  $('#ref').textContent=ref.cases[selected] || ref.cases.native ? '对照 '+ref.version+' · Chrome '+ref.chrome : '暂无同场景基准'
+  const body=$('tbody')
+  body.replaceChildren()
+  for(const [key,title] of Object.entries(labels)){
+    const [mid,high,max]=stats(rows,key)
+    if(!Number.isFinite(mid)) continue
+    const [old]=stats(ref.cases[selected] || ref.cases.native,key)
+    const tr=body.insertRow()
+    const diff=Number.isFinite(old)&&old>0?(mid/old-1)*100:null
+    for(const v of [title,fmt(mid),fmt(high),fmt(max),fmt(old),diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)+'%'])tr.insertCell().textContent=v
+    if(max>0) tr.cells[0].appendChild(document.createElement('i')).style.width=100*mid/max+'%'
+    if(diff>10 && mid-old>=(key==='heap'?1:5))tr.cells[5].style.color='#b25222'
+  }
+  $('#note').textContent=(rows.length<30?'样本少于 30 轮，仅用于快速检查。 ':'')+(ref.chrome!==data.chrome?'浏览器版本不同。 ':'')+(ref.cases.native?'原生页仅比较共同指标。':'')
+  for(const b of $('#tabs').children)b.classList.toggle('active',b.dataset.key===selected)
+}
+for(const k of Object.keys(data.cases)){
+  const b=document.createElement('button')
+  b.textContent=names[k];b.dataset.key=k;b.onclick=()=>{selected=k;draw()}
+  $('#tabs').append(b)
+}
+$('h1').textContent='My Tab '+data.version
+$('#env').textContent=[data.os,'Chrome '+data.chrome,data.viewport,data.date].join('　·　')
+$('input').onchange=async e=>{
+  try{
+    const v=JSON.parse(await e.target.files[0].text())
+    if(v.protocol!==data.protocol || !v.cases || !Object.keys(v.cases).some(k=>data.cases[k]))throw Error()
+    ref=v;draw()
+  }catch{ref=baseline;draw();$('#note').textContent='报告格式或场景不匹配。'}
+}
+function download(ext,text){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([text],{type:ext==='html'?'text/html':'application/json'}))
+  a.download='my-tab-'+data.version+'-'+selected+'.'+ext
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('#json').onclick=()=>download('json',JSON.stringify(data,null,2))
+$('#html').onclick=()=>{
+  const copy=document.documentElement.cloneNode(true)
+  copy.querySelector('#tabs').replaceChildren()
+  copy.querySelector('#payload').textContent=JSON.stringify([data,ref]).replaceAll('<','\\u003c')
+  download('html','<!doctype html>'+copy.outerHTML)
+}
+draw()
+if(location.hostname==='127.0.0.1'){
+  $('#life').textContent='临时报告 · 关闭后约 10 秒销毁，需要留存请先导出。'
+  const stream=new EventSource(location.pathname+'/live')
+  addEventListener('pagehide',()=>stream.close())
+}else $('#life').textContent='已保存的离线报告'
+</script></html>

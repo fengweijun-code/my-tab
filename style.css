@@ -275,3 +275,41 @@ dialog select {
 }
 dialog [hidden] { display: none; }
 footer button.confirm-delete { background: #b32d32; }
+
+time[hidden] { visibility: hidden; }
+#settings {
+  position: fixed;
+  left: 27px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #687385;
+  border-radius: 12px;
+}
+#settings:hover, .preferences header button:hover { background: #edf1f6; }
+#groups { max-height: calc(100dvh - 154px); }
+.preferences { max-height: 80dvh; }
+.preferences header, .preference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.preferences header { margin-bottom: 16px; }
+.preferences h2 { margin: 0; }
+.preferences header button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font: 22px system-ui;
+  color: #687385;
+}
+.preference { min-height: 56px; margin: 0; border-top: 1px solid #eef1f5; }
+.preference select { width: 136px; margin: 0; padding: 7px; }
+.preference input { width: 18px; height: 18px; margin: 0; accent-color: #2563ce; }
+.version { font: 12px system-ui; color: #737d8d; margin-top: 20px; }
+@media (max-width: 780px) {
+  #groups { max-width: calc(100vw - 90px); left: calc(50% + 24px); max-height: 54px; }
+  #settings { left: 8px; bottom: 19px; }
+}

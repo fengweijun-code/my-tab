@@ -1,7 +1,10 @@
 {
   "name": "my-tab",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
-  "scripts": { "build": "node build.mjs" },
+  "scripts": {
+    "build": "node build.mjs",
+    "benchmark": "python -B benchmarks/run.py"
+  },
   "devDependencies": { "vue": "3.5.17" }
 }

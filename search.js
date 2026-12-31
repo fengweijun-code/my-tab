@@ -1,4 +1,4 @@
-const engines = [
+export const engines = [
   ['Google', 'https://www.google.com/search', 'q'],
   ['Bilibili', 'https://search.bilibili.com/all', 'keyword'],
   ['GitHub', 'https://github.com/search', 'q'],
@@ -48,10 +48,9 @@ function buildMenu() {
     icon.src = 'icons/' + label.toLowerCase() + '.svg'
     button.append(icon, label)
     button.onclick = () => {
-      apply(label)
+      choose(label)
       closeMenu()
       input.focus()
-      localStorage.setItem(key, label)
     }
     menu.append(button)
   }
@@ -88,3 +87,8 @@ window.addEventListener('storage', event => {
   if (event.key === key) apply(event.newValue)
 })
 apply(localStorage.getItem(key))
+
+export function choose(label) {
+  apply(label)
+  localStorage.setItem(key, label)
+}

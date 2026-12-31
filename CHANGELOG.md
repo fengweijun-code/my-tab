@@ -6,6 +6,31 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.5.0 (2026-12-31)
+
+#### 新增功能
+- **设置面板（`settings.js` / `build.mjs` / `home.js` / `search.js`）**：
+  - 在左下角新增固定齿轮按钮（`#settings`），点击时通过动态 `import('./settings.js')` 按需加载原生 `<dialog class="preferences">` 设置面板（防止重复打开，关闭时移除 DOM）。
+  - **显示时钟开关**：使用 `localStorage`（键名 `hideClock`）持久化偏好，通过自定义 `clockchange` 事件即时生效并监听 `storage` 跨标签页同步；隐藏时使用 `visibility: hidden` 保持页面纵向布局稳定，并暂停分钟定时器。
+  - **搜索引擎选择**：复用 `search.js` 导出的 `engines` 与 `choose()`，与搜索框下拉菜单共享 `searchEngine` 状态。
+  - **版本展示与不一致提醒**：构建期将 `manifest.json` 版本号注入 `data-version`，面板底部展示 `My Tab · vX.Y.Z`；若与 `chrome.runtime.getManifest().version` 不一致，提示前往 `chrome://extensions/` 重新加载扩展。
+
+#### 界面与样式（`style.css`）
+- 新增 `#settings` 固定按钮、`.preferences` 设置弹窗、`.preference` 行排版与复选框/下拉框及 `.version` 样式。
+- 调整 `#groups` 最大高度（`calc(100dvh - 154px)`）及 `≤ 780px` 窄屏下与 `#settings` 的避让布局，避免元素重叠。
+
+#### 性能测试工具与文档（`benchmarks/` / `PERFORMANCE.md`）
+- 单个发布包包含插件目录 `dist/` 和可选测试工具目录 `benchmarks/`，安装时只加载 `dist/`。
+- 新增独立性能测试工具（`run.bat`、`run.py`、`measure.py`、`probe.js`、`report.py`、`report.html`、`pack.py`、`baseline.json`、`requirements.txt`、`benchmarks/README.md`），不进入正式插件构建产物。
+- 支持 6 种测试模式（快速、完整、压力、版本对比、耐久、Chrome 原生对照）及 6 档模拟数据场景（空白 / 轻度 / 日常 / 重度 / 千站点 / 单组压力），提供 Windows 双击启动（按需创建本地 `.venv` 并安装 Playwright）、临时 Chrome 配置目录及 `127.0.0.1` 随机端口临时报告（支持保存离线 HTML 与导出/导入 JSON）。
+- 固定 `v0.4.1`（`561b5ab`）汇总基准至 `benchmarks/baseline.json`；新增 [PERFORMANCE.md](PERFORMANCE.md) 记录测试口径、判读阈值与 `0.4.1` / `0.5.0` 首轮 30 轮对比结果。
+- 新增 `benchmarks/pack.py` 打包校验脚本，生成并验证单一发布包 `my-tab-vX.Y.Z.zip`（含 `dist/`、`benchmarks/`、`PERFORMANCE.md` 与 `README.txt`）。
+
+#### 构建与仓库配置（`build.mjs` / `package.json` / `.gitignore`）
+- `manifest.json`、`package.json` 版本号由 `0.4.1` 升级至 `0.5.0`（按 `VERSIONING.md` 规则新增独立设置模块定级次版本）。
+- `build.mjs` 将 `settings.js` 纳入 `dist/` 输出清单；`package.json` 新增 `benchmark` 脚本（`python -B benchmarks/run.py`）。
+- `.gitignore` 忽略 `benchmarks/mytab-*/`、`benchmarks/__pycache__/`、`benchmarks/.venv/` 与 `my-tab-*.zip`。
+
 ## v0.4.1r (2026-12-31)
 
 - **规则修订**：新增独立版本管理手册 [`VERSIONING.md`](./VERSIONING.md)，将原内联「版本规则」迁移至手册并改为链接引用。

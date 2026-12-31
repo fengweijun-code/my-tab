@@ -62,6 +62,12 @@ const page = `<!doctype html>
 </head>
 <body>
   <aside id="groups" aria-label="快捷入口分组"></aside>
+  <button id="settings" data-version="${version}" aria-label="设置" title="设置">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 2h4l.7 2.6 2 .9 2.4-1.1 2.2 3.7-2 1.9v4l2 1.9-2.2 3.7-2.4-1.1-2 .9L14 22h-4l-.7-2.6-2-.9-2.4 1.1-2.2-3.7 2-1.9v-4l-2-1.9 2.2-3.7 2.4 1.1 2-.9Z"/>
+      <circle cx="12" cy="12" r="3.5"/>
+    </svg>
+  </button>
   <main>
     <time aria-label="本地时间"></time>
     ${search}
@@ -79,11 +85,12 @@ const page = `<!doctype html>
 </body>
 </html>`
 
-await mkdir('dist', { recursive: true })
-await writeFile('dist/index.html', page)
-for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js']) {
-  await copyFile(file, 'dist/' + file)
+const out = 'dist'
+await mkdir(out, { recursive: true })
+await writeFile(out + '/index.html', page)
+for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js', 'settings.js']) {
+  await copyFile(file, out + '/' + file)
 }
-await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', 'dist/vue.js')
+await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', out + '/vue.js')
 
-await cp('icons', 'dist/icons', { recursive: true })
+await cp('icons', out + '/icons', { recursive: true })
