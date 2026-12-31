@@ -4,6 +4,26 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.3.0 (2026-12-31)
+
+#### 新增功能
+- **搜索引擎切换器（`Search.html` / `search.js`）**：
+  - 将搜索框左侧静态 Google 标识替换为下拉切换按钮（`#engine`）与菜单（`#engines`，首次展开时懒构建 `menuitemradio` 选项）。
+  - 支持 6 个搜索引擎及对应提交地址与查询参数：`Google`（`q`）、`Bilibili`（`keyword`）、`GitHub`（`q`）、`YouTube`（`search_query`）、`Twitch`（`term`）、`Baidu`（`wd`）。
+  - 切换时同步更新表单 `action`、输入框 `name`/`placeholder`/`aria-label`、按钮 `title`/`aria-label`、图标与勾选状态，保留当前输入内容并聚焦输入框；搜索词原样提交，不解析前缀指令。
+  - 键盘与无障碍支持：`ArrowDown` / `ArrowUp` 展开并循环移动焦点，`Escape` 关闭菜单并将焦点返回触发按钮；点击菜单外部或失焦时自动关闭。
+- **状态持久化与同步**：使用 `localStorage`（键名 `searchEngine`）记住当前选择，未知或空值默认回退至 `Google`，并监听 `storage` 事件实现多标签页同步。
+- **新增图标（`icons/`）**：补充 `baidu.svg` 与 `twitch.svg`（其余 4 个引擎复用已有品牌 SVG）。
+
+#### 界面与样式（`style.css`）
+- 调整 `main form` 间距与左侧内边距以容纳切换按钮（`gap: 8px`、`padding-left: 9px`）。
+- 将搜索提交按钮选择器收敛为 `main form button[type="submit"]`，避免影响切换器按钮样式。
+- 新增 `.picker`、`#engine`、`#engines`（`max-height: 48dvh` 可滚动下拉菜单）、`focus-visible` 描边（`#96b8ee`）与当前项对勾（`aria-checked="true"`）样式。
+
+#### 版本管理与构建（`build.mjs` / `manifest.json` / `package.json`）
+- `manifest.json` 与 `package.json` 版本号由 `0.2.2` 升级至 `0.3.0`。
+- `build.mjs` 在 `home.js` 之前引入 `<script type="module" src="search.js"></script>`，并将 `search.js` 纳入 `dist/` 拷贝清单。
+
 ## v0.2.2 (2026-12-31)
 
 ### 汇总变更（自 v0.1.0 以来）

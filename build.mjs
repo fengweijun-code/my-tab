@@ -36,13 +36,14 @@ const page = `<!doctype html>
     </nav>
     <p id="error" role="alert"></p>
   </main>
+  <script type="module" src="search.js"></script>
   <script type="module" src="home.js"></script>
 </body>
 </html>`
 
 await mkdir('dist', { recursive: true })
 await writeFile('dist/index.html', page)
-for (const file of ['manifest.json', 'home.js', 'editor.js']) {
+for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js']) {
   await copyFile(file, 'dist/' + file)
 }
 await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', 'dist/vue.js')
