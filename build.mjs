@@ -5,11 +5,26 @@ import { renderToString } from 'vue/server-renderer'
 const { version } = JSON.parse(await readFile('manifest.json', 'utf8'))
 const pkg = JSON.parse(await readFile('package.json', 'utf8'))
 const changelog = await readFile('CHANGELOG.md', 'utf8')
-const latest = changelog.match(/^## v(\d+\.\d+\.\d+)\b/m)?.[1]
+const [latest, previous] = Array.from(
+  changelog.matchAll(/^## v(\S+)/gm), match => match[1]
+)
 if (!latest || version !== pkg.version || version !== latest) {
   throw new Error(
     `Version mismatch: manifest.json=${version}, package.json=${pkg.version}, CHANGELOG.md=${latest}`
   )
+}
+
+// Validate the newest release only. Historical entries may skip versions.
+if (previous) {
+  const [major, minor, patch] = previous.split('.').map(Number)
+  const allowed = [
+    [major, minor, patch + 1],
+    [major, minor + 1, 0],
+    [major + 1, 0, 0]
+  ].map(parts => parts.join('.'))
+  if (!allowed.includes(version)) {
+    throw new Error(`Invalid version after ${previous}. Expected one of: ${allowed.join(', ')}`)
+  }
 }
 
 const template = await readFile('Search.html', 'utf8')

@@ -13,15 +13,15 @@ tick()
 const nav = document.querySelector('nav')
 const add = document.querySelector('#add')
 const rail = document.querySelector('#groups')
+const legacyHome = { id: 'home', name: '常用', icon: '主页' }
 const defaults = [
-  { id: 'home', name: '常用', icon: '主页' },
   { id: 'dev', name: '开发', icon: '代码' },
   { id: 'study', name: '学习', icon: '书本' },
   { id: 'play', name: '娱乐', icon: '游戏' },
   { id: 'shop', name: '购物', icon: '购物袋' }
 ]
 let groups = defaults
-let active = 'home'
+let active
 let movingGroup
 let items = []
 let dragging
@@ -155,29 +155,53 @@ document.addEventListener('dragend', () => {
   dragging = null
   nav.querySelector('.target')?.classList.remove('target')
 })
+// Only the old built-in group has the reserved id "home". Convert it once.
+function upgrade(previous, shortcuts) {
+  const old = previous.find(g => g.id === 'home')
+  const assigned = shortcuts.map(item => {
+    if (previous.some(g => g.id === item.group)) return item
+    return { ...item, group: old?.id ?? previous[0].id }
+  })
+  if (!old) return { groups: previous, shortcuts: assigned }
+  const keep = previous.length === 1 || old.name !== legacyHome.name ||
+    old.icon !== legacyHome.icon || assigned.some(item => item.group === old.id)
+  const next = previous.filter(g => keep || g !== old).map(g =>
+    g === old ? { ...g, id: 'legacy-home' } : g)
+  return {
+    groups: next,
+    shortcuts: assigned.map(item => item.group === old.id ? { ...item, group: 'legacy-home' } : item)
+  }
+}
+
 async function init() {
   const pending = JSON.parse(localStorage.getItem('shortcuts') || '[]')
+  const localGroups = JSON.parse(localStorage.getItem('groups'))
+  const data = storage ? await storage.get(['groups', 'shortcuts']) : {}
+  const saved = data.shortcuts ?? []
+  const shortcuts = [...saved, ...pending.filter(p => !saved.some(s => s.id === p.id))]
+  const previous = data.groups ?? localGroups ?? [legacyHome, ...defaults]
+  const next = upgrade(previous.length ? previous : defaults, shortcuts)
   if (storage) {
-    const data = await storage.get({ shortcuts: [], groups: defaults })
-    const { shortcuts } = data
-    setGroups(data.groups)
-    if (pending.length) {
-      const merged = [...shortcuts, ...pending.filter(p => !shortcuts.some(s => s.id === p.id))]
-      await save(merged)
-      localStorage.removeItem('shortcuts')
-    } else render(shortcuts)
+    const changes = {}
+    if (JSON.stringify(next.groups) !== JSON.stringify(data.groups)) changes.groups = next.groups
+    if (pending.length || JSON.stringify(next.shortcuts) !== JSON.stringify(saved)) changes.shortcuts = next.shortcuts
+    if (Object.keys(changes).length) await storage.set(changes)
+    if (pending.length) localStorage.removeItem('shortcuts')
+    if (localGroups) localStorage.removeItem('groups')
     storage.onChanged.addListener(changes => {
       if (changes.groups) setGroups(changes.groups.newValue ?? defaults)
       if (changes.shortcuts) render(changes.shortcuts.newValue ?? [])
     })
   } else {
-    setGroups(JSON.parse(localStorage.getItem('groups')) ?? defaults)
-    render(pending)
+    localStorage.setItem('groups', JSON.stringify(next.groups))
+    localStorage.setItem('shortcuts', JSON.stringify(next.shortcuts))
     window.addEventListener('storage', event => {
       if (event.key === 'groups') setGroups(JSON.parse(event.newValue) ?? defaults)
       if (event.key === 'shortcuts') render(JSON.parse(event.newValue || '[]'))
     })
   }
+  setGroups(next.groups)
+  render(next.shortcuts)
   add.onclick = () => edit()
 }
 
@@ -207,7 +231,7 @@ function symbol(key) {
 }
 
 function groupOf(item) {
-  return groups.some(g => g.id === item.group) ? item.group : 'home'
+  return groups.some(g => g.id === item.group) ? item.group : groups[0].id
 }
 
 function selectGroup(id) {
@@ -228,14 +252,15 @@ async function updateGroups(next) {
 function setGroups(next) {
   if (rail.childElementCount && JSON.stringify(groups) === JSON.stringify(next)) return
   tip.hidden = true
-  groups = next
+  groups = next.length ? next : defaults
   const more = document.createElement('button')
   more.id = 'new-group'
   more.setAttribute('aria-label', '新建分组')
   more.append(symbol('新增'))
   more.onclick = () => groupEditor()
   rail.replaceChildren(...groups.map(groupButton), more)
-  selectGroup(groups.some(g => g.id === active) ? active : 'home')
+  const start = groups.find(g => g.isDefault) ?? groups[0]
+  selectGroup(groups.some(g => g.id === active) ? active : start.id)
 }
 
 function groupButton(group) {
@@ -281,6 +306,42 @@ function groupButton(group) {
   return button
 }
 
+function deleteGroup(form, dialog, group) {
+  const count = items.filter(item => groupOf(item) === group.id).length
+  form.innerHTML = `<h2 id="group-heading"></h2>
+    <label>将网站移至<select name="target"><option value="">请选择分组</option></select></label>
+    <p role="alert"></p>
+    <footer><button type="button">取消</button><button class="confirm-delete">确认删除</button></footer>`
+  form.querySelector('h2').textContent = '删除“' + group.name + '”？'
+  const target = form.elements.target
+  target.parentElement.hidden = !count
+  target.required = Boolean(count)
+  for (const g of groups) {
+    if (g.id !== group.id) target.add(new Option(g.name, g.id))
+  }
+  if (count) {
+    form.querySelector('.confirm-delete').textContent = '迁移 ' + count + ' 个网站并删除'
+    target.focus()
+  }
+  form.querySelector('button').onclick = () => dialog.close()
+  form.onsubmit = async event => {
+    event.preventDefault()
+    const remaining = groups.filter(g => g.id !== group.id)
+    const affected = items.filter(item => groupOf(item) === group.id)
+    const error = form.querySelector('[role=alert]')
+    if (!remaining.length || remaining.length === groups.length || affected.length !== count ||
+        (count && !remaining.some(g => g.id === target.value))) {
+      error.textContent = '分组已变更，请取消后重试。'
+      return
+    }
+    try {
+      const next = items.map(item => groupOf(item) === group.id ? { ...item, group: target.value } : item)
+      await save(next, remaining)
+      dialog.close()
+    } catch { error.textContent = '删除失败，请重试。' }
+  }
+}
+
 function groupEditor(group) {
   const dialog = document.createElement('dialog')
   dialog.setAttribute('aria-labelledby', 'group-heading')
@@ -288,6 +349,7 @@ function groupEditor(group) {
     <h2 id="group-heading"></h2>
     <label>分组名称<input name="groupName" maxlength="16" required autofocus></label>
     <fieldset><legend>分组图标</legend><div class="symbols"></div></fieldset>
+    <label class="default-group"><input type="checkbox" name="start">设为新标签页默认分组</label>
     <p role="alert"></p>
     <footer><button type="button" class="delete">删除</button>
       <button type="button" class="cancel">取消</button><button>保存</button></footer>
@@ -298,6 +360,7 @@ function groupEditor(group) {
   const error = form.querySelector('[role=alert]')
   form.querySelector('h2').textContent = group ? '编辑分组' : '新建分组'
   field.value = group?.name ?? ''
+  form.elements.start.checked = Boolean(group?.isDefault)
   let icon = group?.icon ?? '文件夹'
   const choices = form.querySelector('.symbols')
   for (const name of Object.keys(paths)) {
@@ -314,16 +377,8 @@ function groupEditor(group) {
     choices.append(option)
   }
   form.querySelector('.cancel').onclick = () => dialog.close()
-  remove.hidden = !group || group.id === 'home'
-  remove.onclick = async () => {
-    const home = groups.find(g => g.id === 'home')
-    if (!confirm('删除“' + group.name + '”？其中的网站会移到“' + home.name + '”。')) return
-    try {
-      const next = items.map(item => item.group === group.id ? { ...item, group: 'home' } : item)
-      await save(next, groups.filter(g => g.id !== group.id))
-      dialog.close()
-    } catch { error.textContent = '删除失败，请重试。' }
-  }
+  remove.hidden = !group || groups.length === 1
+  remove.onclick = () => deleteGroup(form, dialog, group)
   form.onsubmit = async event => {
     event.preventDefault()
     const name = field.value.trim()
@@ -331,9 +386,15 @@ function groupEditor(group) {
       error.textContent = '请输入不重复的分组名称。'
       return
     }
-    const entry = { id: group?.id ?? crypto.randomUUID(), name, icon }
+    const isDefault = form.elements.start.checked
+    const entry = { id: group?.id ?? crypto.randomUUID(), name, icon, isDefault }
     try {
-      await updateGroups(group ? groups.map(g => g.id === entry.id ? entry : g) : [...groups, entry])
+      const next = groups.map(g => {
+        if (g.id === entry.id) return entry
+        return isDefault && g.isDefault ? { ...g, isDefault: false } : g
+      })
+      if (!group) next.push(entry)
+      await updateGroups(next)
       if (!group) selectGroup(entry.id)
       dialog.close()
     } catch { error.textContent = '保存失败，请重试。' }
