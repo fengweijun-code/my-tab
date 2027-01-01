@@ -36,7 +36,7 @@ async function parse(file) {
   return config
 }
 
-export function openData(back) {
+export function openData(dialog) {
   if (!document.querySelector('#data-css')) {
     const css = document.createElement('link')
     css.id = 'data-css'
@@ -44,23 +44,10 @@ export function openData(back) {
     css.href = 'data.css'
     document.head.append(css)
   }
-  const dialog = document.createElement('dialog')
-  dialog.className = 'preferences data'
-  dialog.setAttribute('aria-labelledby','data-title')
-  dialog.innerHTML = `
-    <header><button aria-label="返回设置">‹</button><h2 id="data-title">数据管理</h2>
-      <button aria-label="关闭">×</button></header>
-    <div class="data-panel"></div>
-    <p role="alert"></p>`
+  dialog.className = 'data'
+  dialog.innerHTML = `<div class="data-panel"></div><p role="alert"></p>`
   const panel = dialog.querySelector('.data-panel')
   const error = dialog.querySelector('[role=alert]')
-  const close = () => { dialog.close(); dialog.remove() }
-  dialog.querySelector('header button').onclick = () => { close(); back() }
-  dialog.querySelector('header button:last-child').onclick = close
-  dialog.onclose = () => dialog.remove()
-  document.body.append(dialog)
-  dialog.showModal()
-
   function task(action) {
     return async () => {
       panel.inert = true

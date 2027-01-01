@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory(dir='benchmarks') as tmp, sync_playwright() as 
  t.click('#settings')
  t.select_option('.preference select','YouTube')
  t.locator('form[action="https://www.youtube.com/results"]').wait_for()
+ t.click('#clock')
  t.uncheck('.preference input')
  t.locator('time').wait_for(state='hidden')
  t.click('#manage')

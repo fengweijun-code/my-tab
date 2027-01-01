@@ -1,0 +1,60 @@
+/* Native dialogs pop by default. Use data-motion="drawer" for a right
+   drawer or data-motion="menu" for a popover or a hidden menu. */
+:where(dialog, [data-motion]) {
+  --enter: 180ms;
+  --leave: 130ms;
+  --rest: translateY(9px) scale(.965);
+  --ease-in: cubic-bezier(.2,.85,.32,1.12);
+}
+[data-motion="drawer"] {
+  --enter: 220ms;
+  --leave: 160ms;
+  --rest: translateX(min(64px, 14vw));
+  transform-origin: right center;
+  --ease-in: cubic-bezier(.2,.78,.3,1);
+}
+[data-motion="menu"], dialog select::picker(select) {
+  --ease-in: cubic-bezier(.2,.8,.3,1);
+  --enter: 135ms;
+  --leave: 100ms;
+  --rest: translateY(-3px) scale(.96);
+  transform-origin: var(--anchor, top left);
+}
+:where(dialog:not([open]), [popover]:not(:popover-open), [data-motion][hidden]) {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(dialog, [data-motion]), dialog select::picker(select) {
+    --duration: var(--enter);
+    --curve: var(--ease-in);
+    transition: opacity var(--duration) ease-out, transform var(--duration) var(--curve),
+      display var(--duration) allow-discrete, overlay var(--duration) allow-discrete;
+  }
+  dialog select:not(:open)::picker(select),
+  :where(dialog:not([open]), [popover][data-motion]:not(:popover-open), [data-motion][hidden]) {
+    --duration: var(--leave);
+    --curve: cubic-bezier(.4,0,.8,.4);
+    opacity: 0;
+    transform: var(--rest);
+  }
+  /* Keep the right edge pinned during the small spring overshoot. */
+  [data-motion="drawer"][open] {
+    animation: drawer-settle var(--enter) ease-in-out;
+  }
+  @keyframes drawer-settle {
+    0%, 45%, 100% { scale: 1 1; }
+    74% { scale: 1.005 1; }
+  }
+  dialog::backdrop {
+    transition: opacity 140ms ease, display 140ms allow-discrete, overlay 140ms allow-discrete;
+  }
+  dialog:not([open])::backdrop { opacity: 0; pointer-events: none; }
+  @starting-style {
+    dialog select:open::picker(select),
+    :where(dialog[open], [data-motion]:popover-open, [data-motion]:not([popover],dialog,[hidden])) {
+      opacity: 0;
+      transform: var(--rest);
+    }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+}

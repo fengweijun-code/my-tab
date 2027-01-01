@@ -1,3 +1,5 @@
+import { afterExit } from './motion.js'
+import { notice } from './notice.js'
 const sheet = document.createElement('link')
 sheet.rel = 'stylesheet'
 sheet.href = 'context-menu.css'
@@ -26,14 +28,15 @@ const icons = {
 const menu = document.createElement('div')
 menu.id = 'context-menu'
 menu.popover = 'auto'
+menu.dataset.motion = 'menu'
 menu.setAttribute('role', 'menu')
 menu.setAttribute('aria-label', '快捷操作')
 menu.oncontextmenu = event => { if (!event.shiftKey) event.preventDefault() }
 menu.ontoggle = event => {
-  if (event.newState === 'closed') {
+  if (event.newState === 'closed') afterExit(menu, () => {
     menu.replaceChildren()
     menu.onkeydown = null
-  }
+  })
 }
 document.body.append(menu)
 const close = () => {
@@ -46,7 +49,7 @@ window.addEventListener('storage', event => {
 })
 window.addEventListener('scroll', close)
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !document.querySelector('dialog, :popover-open, #engines:not([hidden])')) {
+  if (event.key === 'Escape' && !document.querySelector('dialog[open], :popover-open, #engines:not([hidden])')) {
     document.body.classList.remove('minimal')
   }
 }, true)
@@ -70,7 +73,7 @@ function show(rows, x, y, target, back) {
       if (next) return next()
       close()
       try { await action() }
-      catch (error) { alert(error.message || '操作失败，请重试。') }
+      catch (error) { await notice(error.message || '操作失败，请重试。') }
     }
     return button
   })
@@ -91,6 +94,7 @@ function show(rows, x, y, target, back) {
   if (!menu.matches(':popover-open')) menu.showPopover()
   menu.style.left = Math.max(6, Math.min(x, innerWidth - menu.offsetWidth - 6)) + 'px'
   menu.style.top = Math.max(6, Math.min(y, innerHeight - menu.offsetHeight - 6)) + 'px'
+  menu.style.setProperty('--anchor', (x - menu.offsetLeft) + 'px ' + (y - menu.offsetTop) + 'px')
   buttons[0].focus({ preventScroll: true })
 }
 
@@ -124,8 +128,8 @@ export function openMenu({ target, x, y, groups, items, active, edit, groupEdito
     const rows = [
       { label: '编辑网站', icon: 'edit', action: () => edit(item) },
       groups.length > 1 && { label: '移动至分组', icon: 'move', next: move },
-      { label: '删除网站', icon: 'remove', action: () => {
-        if (confirm('删除“' + item.name + '”？')) return save(items.filter(s => s !== item))
+      { label: '删除网站', icon: 'remove', action: async () => {
+        if (await notice('删除“' + item.name + '”？', true)) return save(items.filter(s => s !== item))
       } }
     ]
     return display(rows)
@@ -143,7 +147,7 @@ export function openMenu({ target, x, y, groups, items, active, edit, groupEdito
   if (target.closest('time')) return display([
     { label: '时钟设置', icon: 'settings', action: async () => {
       const { openSettings } = await import('./settings.js')
-      openSettings()
+      openSettings('clock')
       document.querySelector('.preferences input[type=checkbox]')?.focus()
     } },
     { label: '隐藏时钟', icon: 'clock', action: () => clockVisibility(false) },
@@ -153,14 +157,14 @@ export function openMenu({ target, x, y, groups, items, active, edit, groupEdito
     !minimal && { label: '添加网站', icon: 'add', action: () => edit() },
     !minimal && { label: '添加分组', icon: 'folder', action: () => groupEditor() },
     { label: '更换壁纸', icon: 'image', action: async () => {
-      const { openWallpaper } = await import('./wallpaper-settings.js')
-      openWallpaper(settings)
+      const { openSettings } = await import('./settings.js')
+      openSettings('background')
     } },
     clock.hidden && { label: '显示时钟', icon: 'clock', action: () => clockVisibility(true) },
     toggle,
     { label: '数据管理', icon: 'data', action: async () => {
-      const { openData } = await import('./data.js')
-      openData(settings)
+      const { openSettings } = await import('./settings.js')
+      openSettings('manage')
     } },
     { label: '设置', icon: 'settings', action: settings }
   ])

@@ -29,7 +29,7 @@ html:not(.has-wallpaper) {
   --depth: inset 0 1px 0 #ffffff4d, inset 0 -1px 1px #ffffff12,
     0 4px 7px #0001, 0 10px 24px #0002;
   --highlight: #ffffff25;
-  --panel: linear-gradient(145deg, #ffffffb0, #eff3ffb9);
+  --panel: linear-gradient(145deg, #192b40b8, #0d1729a8);
 }
 time, nav > *, #groups button, #settings, #engine,
 main form button[type=submit], main input { color: var(--ink); }
@@ -109,4 +109,72 @@ dialog :is(input:not([type=checkbox]), select), footer button:not(:last-child):n
   .has-wallpaper nav span:not([data-shape="plain"]) { background: white; color: #243447; }
   html:not(.has-wallpaper) main form { backdrop-filter: none; }
   :is(html,html.has-wallpaper) :is(main form, #groups, #settings, #engines, dialog) { backdrop-filter: none; }
+}
+
+/* Shared frosted controls, including the top-layer picker. */
+dialog, #engines { --control: #ffffff59; --action: #164f94; --muted: #43566d; --danger: #a12233; }
+.has-wallpaper :is(dialog, #engines) {
+  color: #f5f9ff;
+  border-color: #ffffff38;
+  --control: #ffffff1a;
+  --action: #b7dbff;
+  --muted: #d2dcea;
+  --danger: #ffb6bd;
+  color-scheme: dark;
+}
+#engines button, dialog :is(input,select), dialog footer button:not(:last-child):not(.delete),
+dialog .background-choice, dialog .symbols button { color: inherit; }
+dialog :is(input:not([type=checkbox]),select), dialog footer button:not(:last-child):not(.delete),
+dialog .background-choice, dialog .background-choice:hover {
+  background: var(--control);
+  border-color: #ffffff4d;
+}
+dialog input::placeholder { color: var(--muted); }
+dialog input::file-selector-button {
+  padding: 7px 10px; margin-right: 8px; font: inherit;
+  color: inherit; border: none; background: var(--control); border-radius: 9px; cursor: pointer;
+}
+dialog :is(.delete,[role=alert]), dialog #reset-data { color: var(--danger); }
+dialog .symbols button:hover, dialog .symbols [aria-pressed=true] { background: var(--control); color: var(--action); }
+dialog .wallpaper-panel :is(small,[role=status]) { color: var(--muted); }
+dialog select, dialog select::picker(select) { appearance: base-select; }
+dialog select { display: flex; justify-content: space-between; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
+dialog select::picker-icon { color: inherit; font-size: 11px; }
+dialog select::picker(select) {
+  margin-block: 6px;
+  padding: 5px;
+  max-height: min(320px, 48dvh);
+  max-width: calc(100vw - 16px);
+  border: 1px solid #ffffff55;
+  border-radius: 15px;
+  color: inherit;
+  background: var(--panel);
+  backdrop-filter: blur(20px) saturate(130%);
+  box-shadow: var(--depth);
+}
+dialog option {
+  color: inherit; font: inherit; padding: 9px 10px; border-radius: 10px;
+  white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+}
+dialog option:checked { background: #5698ee38; }
+dialog option:hover, dialog option:focus-visible { background: var(--control); }
+dialog option::checkmark { order: 1; margin-left: auto; }
+dialog :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+#group-tip { background: #112135a8; backdrop-filter: blur(12px); border: 1px solid #ffffff40; }
+@media (prefers-reduced-transparency: reduce) {
+  .has-wallpaper { --panel: #182335; }
+}
+
+#notice-title { overflow-wrap: anywhere; }
+.has-wallpaper #engines [aria-checked=true]::after { color: var(--action); }
+dialog input[type=checkbox]:not([role=switch]) {
+  appearance: none; cursor: pointer; background: var(--control); border-radius: 5px; border: var(--rim);
+}
+dialog input[type=checkbox]:not([role=switch]):checked { background: #246cba; }
+dialog input[type=checkbox]:not([role=switch]):checked::after {
+  content: ''; display: block; width: 4px; height: 8px; margin: 1px 4px;
+  border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+@media (forced-colors: active) {
+  dialog input[type=checkbox]:not([role=switch]) { appearance: auto; }
 }

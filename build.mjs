@@ -50,7 +50,7 @@ if (previous) {
 }
 
 const template = await readFile('Search.html', 'utf8')
-const css = (await readFile('style.css', 'utf8')) + (await readFile('glass.css', 'utf8'))
+const css = (await readFile('style.css', 'utf8')) + (await readFile('glass.css', 'utf8')) + (await readFile('motion.css', 'utf8'))
 const search = await renderToString(createSSRApp({ template }))
 // A static displacement map bends only the backdrop around the search field.
 const lens = await readFile('search-lens.svg', 'utf8')
@@ -92,7 +92,7 @@ const page = `<!doctype html>
 const out = 'dist'
 await mkdir(out, { recursive: true })
 await writeFile(out + '/index.html', page)
-for (const file of ['manifest.json', 'home.js', 'context-menu.js', 'context-menu.css', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'wallpaper.js', 'wallpaper-settings.js', 'data.js', 'store.js', 'data.css']) {
+for (const file of ['manifest.json', 'home.js', 'motion.js', 'notice.js', 'context-menu.js', 'context-menu.css', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'settings.css', 'wallpaper.js', 'wallpaper-settings.js', 'data.js', 'store.js', 'data.css']) {
   await copyFile(file, out + '/' + file)
 }
 await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', out + '/vue.js')

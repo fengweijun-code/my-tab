@@ -6,6 +6,27 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.8.1 (2027-01-01)
+
+#### 设置抽屉与右侧布局（`settings.js` / `settings.css` / `style.css` / `home.js` / `data.js` / `wallpaper-settings.js`）
+- **右侧停靠**：分组栏（`#groups`）与设置按钮（`#settings`）由左侧移至右侧（`right: 20px` / `27px`，窄屏 `≤ 780px` 下 `#groups` 距右 `60px`、`#settings` 距右 `8px`）；桌面端 `#group-tip` 改为在图标左侧弹出。
+- **透镜分栏设置抽屉**：重构为右侧滑入的玻璃分栏抽屉（`width: min(556px, 100vw)`，`158px` 导航栏 + 可滚动内容区，`≤ 540px` 窄屏切换为顶部横向导航），支持 `closedby="any"` 点击外部关闭，首次打开时按需加载 `settings.css`。
+- **7 大分区**：包含「搜索栏」（搜索引擎选择）、「快捷入口」（默认启动分组下拉，支持「跟随首个分组」或指定分组）、「时间与日期」（自定义胶囊开关 `role="switch"`，含 `forced-colors` 回退）、「主题与壁纸」（内嵌复用抽屉，`dialog.inert` 防写入误关）、「页面布局」（预留「暂无布局选项」）、「数据管理」（内嵌复用抽屉）与「关于」（版本与重载提示）。控制项实时监听 `chrome.storage.local.onChanged`，关闭抽屉时自动解除监听。
+- **入口统一**：右键菜单的「时钟设置」「更换壁纸」「数据管理」统一改为打开对应设置分区（`openSettings(section)`）；`home.js` 导出 `groups` 与 `updateGroups`。
+
+#### 统一玻璃控件与页内弹窗（`glass.css` / `data.css` / `editor.css` / `notice.js` / `editor.js` / `home.js`）
+- **深浅玻璃变量统一**：`.has-wallpaper` 下弹窗与下拉菜单切换为暗色半透面板（`color-scheme: dark`）并统一定义 `--control`、`--action`、`--muted`、`--danger`，同步更新 `data.css`、`editor.css` 与 `#group-tip` 玻璃样式；兼容 `prefers-reduced-transparency` 降级实色。
+- **统一下拉、复选框与校验提示**：`dialog select` / `::picker(select)` 改用 `appearance: base-select` 玻璃菜单与自定义勾选；统一 `file-selector-button`、复选框（含 `forced-colors` 回退）及焦点描边。网站编辑（`editor.js`）与分组编辑/删除迁移（`home.js`）改用 `novalidate` 并在弹窗内 `[role=alert]` 呈现校验错误。
+- **自定义提示框（`notice.js`）**：替代 `context-menu.js` 中的原生 `alert()` / `confirm()`，支持单按钮通知与红色「确认删除」危险确认弹窗。
+
+#### 共用进退场动效与构建（`motion.css` / `motion.js` / `Search.html` / `build.mjs` / `benchmarks/pack.py`）
+- **CSS 动效（`motion.css`）**：基于 `allow-discrete` 与 `@starting-style` 统一进退场时长（抽屉 `220/160 ms` 含右侧贴边 `drawer-settle` 轻微回弹、弹窗 `180/130 ms`、右键菜单与下拉选择器 `135/100 ms`），全部受 `prefers-reduced-motion: no-preference` 控制；抽屉关闭过渡期间保持原有网格分栏尺寸不变。
+- **动效生命周期（`motion.js`）**：新增 `afterExit()`（仅等待元素自身 `opacity` 过渡并在清理前确认仍处于关闭态，防止快速重开误清内容）与 `showDialog()`，统一接入 `home.js`、`editor.js`、`settings.js`、`notice.js`、`context-menu.js`（关闭态检测改为 `dialog[open]`，右键菜单按点击位置设置 `--anchor`）。
+- **构建与打包**：`Search.html` 的 `#engines` 增加 `data-motion="menu"`；`build.mjs` 内联 `motion.css` 并将 `motion.js`、`notice.js`、`settings.css` 纳入 `dist/` 与 `benchmarks/pack.py`；`manifest.json` 与 `package.json` 升至 `0.8.1`。
+
+#### 测试（`tests/`）
+- 扩展 `tests/context_menu.py`：覆盖 `settings.css` 按需加载、5 类浮层真实 `transitionrun` 进退场、桌面及 `375px` 抽屉关闭分栏稳定、菜单快速重开防误清、右侧停靠、默认分组选择与页内 `notice()` 删除确认；更新 `tests/data_management.py` 在操作时钟开关前先切至 `#clock` 分区。
+
 ## v0.8.0 (2027-01-01)
 
 #### 浅色流光与玻璃界面（`glass.css` / `search-lens.svg` / `style.css` / `wallpaper*.js`）

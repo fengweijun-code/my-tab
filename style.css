@@ -186,7 +186,7 @@ footer button:last-child { color: white; background: #2563ce; }
   position: fixed;
   z-index: 2;
   top: 50%;
-  left: 20px;
+  right: 20px;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
@@ -250,9 +250,9 @@ dialog [role=alert] { color: #b32d32; }
   main { margin-bottom: 100px; }
   #groups {
     top: auto;
-    left: 50%;
+    right: 60px;
     bottom: 12px;
-    transform: translateX(-50%);
+    transform: none;
     flex-direction: row;
     max-width: 92vw;
   }
@@ -290,7 +290,7 @@ footer button.confirm-delete { background: #b32d32; }
 time[hidden] { visibility: hidden; }
 #settings {
   position: fixed;
-  left: 27px;
+  right: 27px;
   bottom: 18px;
   display: grid;
   place-items: center;
@@ -321,8 +321,8 @@ time[hidden] { visibility: hidden; }
 .preference input { width: 18px; height: 18px; margin: 0; accent-color: #2563ce; }
 .version { font: 12px system-ui; color: #737d8d; margin-top: 20px; }
 @media (max-width: 780px) {
-  #groups { max-width: calc(100vw - 90px); left: calc(50% + 24px); max-height: 54px; }
-  #settings { left: 8px; bottom: 19px; }
+  #groups { max-width: calc(100vw - 90px); max-height: 54px; }
+  #settings { right: 8px; bottom: 19px; }
 }
 
 button.preference { width: 100%; font: inherit; color: inherit; }

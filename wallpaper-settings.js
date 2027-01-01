@@ -45,12 +45,9 @@ async function prepare(file) {
   }
 }
 
-export function openWallpaper(back) {
-  const dialog = document.createElement('dialog')
-  dialog.className = 'preferences wallpaper-panel'
-  dialog.setAttribute('aria-labelledby', 'wall-title')
-  dialog.innerHTML = `
-    <header><h2 id="wall-title">背景壁纸</h2><button aria-label="关闭">×</button></header>
+export function openWallpaper(panel, dialog) {
+  panel.className = 'wallpaper-panel'
+  panel.innerHTML = `
     <div class="wall-preview"></div>
     <button class="background-choice" hidden></button>
     <input aria-label="选择本地图片" type="file" accept="image/jpeg,image/png,image/webp">
@@ -58,10 +55,9 @@ export function openWallpaper(back) {
     <small>壁纸仅保存在本机，不随配置导出或恢复。</small>
     <footer>
       <button class="delete">移除壁纸</button>
-      <button id="wall-back">返回</button>
       <button id="wall-apply" disabled>应用</button>
     </footer>`
-  const find = selector => dialog.querySelector(selector)
+  const find = selector => panel.querySelector(selector)
   const preview = find('.wall-preview')
   const current = document.getElementById('wallpaper')
   if (current?.naturalWidth) {
@@ -87,7 +83,7 @@ export function openWallpaper(back) {
   let variants = []
   let color
   let url
-  let saving = false
+
   reset.disabled = !localStorage.getItem('wallpaper')
   input.onchange = async () => {
     const file = input.files[0]
@@ -100,7 +96,7 @@ export function openWallpaper(back) {
       const prepared = await prepare(file)
       variants = prepared.variants
       color = prepared.color
-      if (!dialog.open) return
+      if (!panel.isConnected) return
       const [w, h] = targetSize()
       const size = selectSize(sizeIndex(variants))
       const { blob } = variants.find(v => v.size === size)
@@ -123,7 +119,7 @@ export function openWallpaper(back) {
     }
   }
   async function save(items) {
-    saving = true
+    dialog.inert = true
     choice.disabled = true
     input.disabled = apply.disabled = reset.disabled = true
     try {
@@ -135,20 +131,13 @@ export function openWallpaper(back) {
       apply.disabled = !variants.length
       reset.disabled = !localStorage.getItem('wallpaper')
     } finally {
-      saving = false
+      dialog.inert = false
       choice.disabled = false
     }
   }
   reset.onclick = () => save([])
   apply.onclick = () => save(variants)
-  find('header button').onclick = () => dialog.close()
-  find('#wall-back').onclick = () => dialog.close('back')
-  dialog.oncancel = event => { if (saving) event.preventDefault() }
-  dialog.onclose = () => {
+  return () => {
     if (url) URL.revokeObjectURL(url)
-    dialog.remove()
-    if (dialog.returnValue === 'back') back()
   }
-  document.body.append(dialog)
-  dialog.showModal()
 }

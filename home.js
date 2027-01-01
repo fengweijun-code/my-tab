@@ -1,3 +1,4 @@
+import { showDialog } from './motion.js'
 import { apply } from './search.js'
 
 export function syncPreferences({ searchEngine, showClock }) {
@@ -36,7 +37,7 @@ export const defaults = [
   { id: 'play', name: '娱乐', icon: '游戏' },
   { id: 'shop', name: '购物', icon: '购物袋' }
 ]
-let groups = defaults
+export let groups = defaults
 let active
 let movingGroup
 let items = []
@@ -279,7 +280,7 @@ function selectGroup(id) {
   render(items)
 }
 
-async function updateGroups(next) {
+export async function updateGroups(next) {
   const expected = { groups }
   if (storage) {
     const { commit } = await import('./store.js')
@@ -365,6 +366,11 @@ function deleteGroup(form, dialog, group) {
     const remaining = groups.filter(g => g.id !== group.id)
     const affected = items.filter(item => groupOf(item) === group.id)
     const error = form.querySelector('[role=alert]')
+    if (count && !target.value) {
+      error.textContent = '请选择迁移目标分组。'
+      target.focus()
+      return
+    }
     if (!remaining.length || remaining.length === groups.length || affected.length !== count ||
         (count && !remaining.some(g => g.id === target.value))) {
       error.textContent = '分组已变更，请取消后重试。'
@@ -381,7 +387,7 @@ function deleteGroup(form, dialog, group) {
 function groupEditor(group, deleting = false) {
   const dialog = document.createElement('dialog')
   dialog.setAttribute('aria-labelledby', 'group-heading')
-  dialog.innerHTML = `<form>
+  dialog.innerHTML = `<form novalidate>
     <h2 id="group-heading"></h2>
     <label>分组名称<input name="groupName" maxlength="16" required autofocus></label>
     <fieldset><legend>分组图标</legend><div class="symbols"></div></fieldset>
@@ -435,10 +441,9 @@ function groupEditor(group, deleting = false) {
       dialog.close()
     } catch { error.textContent = '保存失败，请重试。' }
   }
-  dialog.onclose = () => dialog.remove()
   document.body.append(dialog)
   if (deleting) deleteGroup(form, dialog, group)
-  dialog.showModal()
+  showDialog(dialog)
 }
 
 
@@ -455,7 +460,7 @@ function showName(event) {
   tip.textContent = button.getAttribute('aria-label')
   tip.hidden = false
   const bottom = matchMedia('(max-width: 780px)').matches
-  const x = bottom ? rect.left + (rect.width - tip.offsetWidth) / 2 : rect.right + 16
+  const x = bottom ? rect.left + (rect.width - tip.offsetWidth) / 2 : rect.left - tip.offsetWidth - 16
   tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, x)) + 'px'
   tip.style.top = (bottom ? rect.top - tip.offsetHeight - 14 : rect.top + (rect.height - tip.offsetHeight) / 2) + 'px'
 }
@@ -473,7 +478,7 @@ document.addEventListener('contextmenu', async event => {
   const { clientX: x, clientY: y } = event
   try {
     const { openMenu } = await import('./context-menu.js')
-    if (request !== menuRequest || !target.isConnected || document.querySelector('dialog')) return
+    if (request !== menuRequest || !target.isConnected || document.querySelector('dialog[open]')) return
     openMenu({ target, x, y, groups, items, active, edit, groupEditor, updateGroups, save })
   } catch { report() }
 })

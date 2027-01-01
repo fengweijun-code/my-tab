@@ -1,7 +1,9 @@
+import { showDialog } from './motion.js'
+import { notice } from './notice.js'
 import { createApp, h } from './vue.js'
 
 export function openEditor(item, commit) {
-  if (document.querySelector('dialog')) return
+  if (document.querySelector('dialog[open]')) return
   const dialog = document.createElement('dialog')
   dialog.setAttribute('aria-labelledby', 'title')
   document.body.append(dialog)
@@ -34,26 +36,26 @@ export function openEditor(item, commit) {
       url = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw)
       if (url.username || url.password) throw new Error()
     } catch {
-      address.setCustomValidity('请输入有效的 HTTP 或 HTTPS 网站地址')
-      address.reportValidity()
+      dialog.querySelector('[role=alert]').textContent = '请输入有效的 HTTP 或 HTTPS 网站地址'
+      address.focus()
       return
     }
     persist({ url: url.href, name: label.value.trim() || url.hostname, customIcon })
   }
 
-  function remove() {
-    if (confirm('删除“' + item.name + '”？')) {
+  async function remove() {
+    if (await notice('删除“' + item.name + '”？', true)) {
       persist(null)
     }
   }
 
   const app = createApp({
-    render: () => h('form', { onSubmit: submit }, [
+    render: () => h('form', { novalidate: true, onSubmit: submit }, [
       h('h2', { id: 'title' }, item ? '编辑网站' : '添加网站'),
       h('label', ['网站地址', h('input', {
         name: 'address', required: true, autofocus: true,
         placeholder: 'example.com', value: item?.url,
-        onInput: e => e.target.setCustomValidity('')
+        onInput: () => { dialog.querySelector('[role=alert]').textContent = '' }
       })]),
       h('label', ['网站名称', h('input', {
         name: 'label', placeholder: '选填，默认使用域名', value: item?.name
@@ -72,11 +74,7 @@ export function openEditor(item, commit) {
     processing = busy
     dialog.querySelector('[type=submit]').disabled = busy
   })
-  dialog.onclose = () => {
-    app.unmount()
-    dialog.remove()
-  }
-  dialog.showModal()
+  showDialog(dialog, () => app.unmount())
 }
 
 async function compress(file) {
