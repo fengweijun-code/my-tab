@@ -7,10 +7,14 @@ import time
 import webbrowser
 
 
+def with_rules(template):
+    return template.replace('/*CRITERIA*/', Path(__file__).with_name('criteria.js').read_text(encoding='utf8'))
+
+
 def render(result, reference):
     template = Path(__file__).with_name('report.html').read_text(encoding='utf8')
     payload = json.dumps([result, reference], allow_nan=False).replace('<', r'\u003c')
-    return template.replace('/*PAYLOAD*/', payload).encode('utf8')
+    return with_rules(template).replace('/*PAYLOAD*/', payload).encode('utf8')
 
 
 def serve(body, launch=webbrowser.open):

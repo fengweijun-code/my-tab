@@ -6,6 +6,30 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.7.0 (2027-01-01)
+
+#### 新增功能
+- **本地背景壁纸模块（`wallpaper.js` / `wallpaper-settings.js` / `settings.js` / `build.mjs`）**：
+  - 在设置面板新增「背景壁纸 ›」入口（`#background`），按需加载原生弹窗，支持选择 **JPG / PNG / WebP** 图片（单张上限 `25 MB`，尺寸限制最大边 `8192px` / `1600 万` 像素），并在预览中提示当前适配分辨率与清晰度状态（`居中铺满` / `分辨率偏低`）。
+  - 在本机通过 `createImageBitmap` 与 `<canvas>` 预生成多档 JPEG 变体（边缘 `1920 / 2560 / 3840` px 及当前视口物理像素，质量 `0.88`，背景填充 `#fafbfc` 并按尺寸去重），统一存入本地 IndexedDB（`my-tab-wallpaper` / `images`），`localStorage` 仅保留尺寸索引（`wallpaper`）。
+  - 在 `dist/index.html` 的 `<head>` 中以 `<script type="module" async src="wallpaper.js"></script>` 尽早启动读取，按当前物理像素匹配最合适尺寸并设置 `fetchPriority = 'high'` / `decoding = 'sync'`；替换已有壁纸时先完成解码再切换，避免闪烁，并在结束后释放 Blob URL。
+  - 支持多标签页 `storage` 同步与窗口 `resize` 自适应切换；支持「恢复默认」与「返回设置」，保存过程中拦截关闭弹窗。
+  - 壁纸仅保存在本机，不随 JSON 配置导出或恢复，不增加扩展权限。
+
+#### 界面与样式（`style.css`）
+- 将原 `#manage` 菜单按钮样式泛化为 `button.preference`，统一「背景壁纸」与「数据管理」入口样式。
+- 新增 `#wallpaper` 固定全屏底层样式（`object-fit: cover`、`z-index: -1`）；有壁纸时将时钟与快捷入口标签切换为带阴影白字（`text-shadow`），并将「添加」圆按钮与设置按钮切换为半透白底（`#fffffff2`）以保证可读性。
+- 新增 `.wall-preview`（16:9 预览框）、`.wallpaper-panel` 状态文案、换行页脚与禁用态样式。
+
+#### 性能验收与测试工具（`PERFORMANCE.md` / `benchmarks/`）
+- 在 [PERFORMANCE.md](PERFORMANCE.md) 新增正式「验收标准」表格与说明，并将外部判定阈值抽离至 `benchmarks/criteria.js`（注入 `report.html` 与 `wallpaper.html`）。
+- 增强常规测试探针（`probe.js` / `measure.py`）：新增 Long Tasks 长任务计数、根元素/主界面/`#wall`/`#wallpaper` 动画与过渡监听，并在耐久模式采集隐藏后台标签页的 5 秒主线程忙碌率参考值。
+- 新增壁纸专项实验（`run.py` 菜单 7：`wallpaper.py`、`wallpaper.html`、`wall.js`、`wall_fixture.js`、`WALLPAPER.md`），支持第二阶段本地 JPEG 视口适配实验、原始 WebP 实验与提前插入补测；`benchmarks/pack.py` 同步纳入壁纸模块与新工具文件。
+
+#### 构建与版本管理（`build.mjs` / `manifest.json` / `package.json`）
+- `manifest.json` 与 `package.json` 版本号由 `0.6.1` 升级至 `0.7.0`（按 `VERSIONING.md` 规则新增独立背景壁纸模块定级次版本）。
+- `build.mjs` 将 `wallpaper.js` 与 `wallpaper-settings.js` 纳入 `dist/` 输出清单。
+
 ## v0.6.1 (2027-01-01)
 
 #### 新增功能

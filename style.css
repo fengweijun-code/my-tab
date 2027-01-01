@@ -314,9 +314,9 @@ time[hidden] { visibility: hidden; }
   #settings { left: 8px; bottom: 19px; }
 }
 
-#manage { width: 100%; font: inherit; color: inherit; }
-#manage span { color: #687385; font: 22px system-ui; }
-#manage:hover { color: #2563ce; }
+button.preference { width: 100%; font: inherit; color: inherit; }
+button.preference span { color: #687385; font: 22px system-ui; }
+button.preference:hover { color: #2563ce; }
 
 [data-shape] {
   box-sizing: border-box;
@@ -332,3 +332,31 @@ nav span[data-shape="plain"], .icon-preview[data-shape="plain"] {
   border-radius: 0;
   background: transparent;
 }
+
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: -1;
+}
+#wallpaper ~ main time, #wallpaper ~ main nav > * {
+  color: white;
+  text-shadow: 0 1px 4px #000c, 0 0 12px #0008;
+}
+#wallpaper ~ main nav span { color: #404550; text-shadow: none; }
+#wallpaper ~ main #add span, #wallpaper ~ #settings { background: #fffffff2; }
+#wallpaper ~ main #add:hover span, #wallpaper ~ #settings:hover { background: #eef1f5; }
+.wall-preview {
+  aspect-ratio: 16 / 9;
+  background: #fafbfc;
+  overflow: hidden;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.wall-preview > * { width: 100%; height: 100%; object-fit: cover; }
+.wallpaper-panel small, .wallpaper-panel [role=status] { color: #606b7b; }
+.wallpaper-panel footer { flex-wrap: wrap; }
+.wallpaper-panel button:disabled { opacity: .45; cursor: default; }

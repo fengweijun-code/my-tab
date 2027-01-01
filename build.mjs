@@ -58,6 +58,7 @@ const page = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>新标签页</title>
+  <script type="module" async src="wallpaper.js"></script>
   <style>${css}</style>
 </head>
 <body>
@@ -88,7 +89,7 @@ const page = `<!doctype html>
 const out = 'dist'
 await mkdir(out, { recursive: true })
 await writeFile(out + '/index.html', page)
-for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'data.js', 'store.js', 'data.css']) {
+for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'wallpaper.js', 'wallpaper-settings.js', 'data.js', 'store.js', 'data.css']) {
   await copyFile(file, out + '/' + file)
 }
 await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', out + '/vue.js')

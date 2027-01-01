@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Tab · 壁纸实验</title>
+<style>
+*{box-sizing:border-box}body{max-width:1220px;margin:auto;padding:40px 4%;background:#f5f7fa;color:#1d2c43;font:14px/1.6 system-ui,sans-serif}
+header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}b{color:#2359b6}h1{font-size:28px;margin:20px 0 0}p,small{color:#576880}
+button{cursor:pointer;background:white;border:1px solid #d6deea;color:inherit;border-radius:10px;padding:8px 14px;font:inherit}
+[aria-pressed=true]{background:#215ec6;color:white;border-color:#215ec6}
+section{background:white;border-radius:16px;padding:18px;margin-top:20px;border:1px solid #e2e8ef;overflow:auto}
+h2{font-size:17px;margin:0 0 10px}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:12px 9px;border-bottom:1px solid #e8edf4}th{font-size:12px;color:#586984}th:first-child,td:first-child{text-align:left}
+.warn{color:#ad441b}.ok{color:#137150}i{display:block;height:4px;border-radius:3px;background:#698bd4;margin:6px 0 0 auto}
+</style>
+<header><b>MY TAB　/　壁纸专项</b><nav><button id="compare">导入历史 JSON</button><input type="file" hidden accept=".json"><button id="json">导出 JSON</button><button id="html">保存 HTML</button></nav></header>
+<h1>高清壁纸能否赶上首帧？</h1>
+<p id="env"></p>
+<nav><button id="med" aria-pressed="true">P50 中位数</button><button id="tail" aria-pressed="false">P95 尾部</button></nav>
+<p>时间单位为 ms。延迟对比同一场景的无壁纸基线。蓝条越短，壁纸绘制越早。未同步次数统计全部轮次。</p>
+<p id="history"></p><div id="tables"></div>
+<p>严格初筛要求每轮均未检测到壁纸晚于首次绘制、无页面外部请求，且 P50 和 P95 的输入额外延迟均 ≤ 5 ms、首屏完整时间增量均 ≤ 16 ms。相同时间戳无法证明肉眼无闪屏。</p>
+<p>静态文件的加载包含在解码等待中。读取一栏仅统计数据库或缓存取出 Blob 的时间。重启保留磁盘缓存；样本少于 30 次的 P95 仅供参考。进程工作集增量可能包含共享内存、复用及回收，不能当作图片净占用。</p>
+<p id="life"></p>
+<script type="application/json" id="payload">/*PAYLOAD*/</script>
+<script>
+/*CRITERIA*/
+let prior
+const $=s=>document.querySelector(s)
+const d=JSON.parse($('#payload').textContent)
+const modes={jpgIDB:'IndexedDB · 适配',jpgCache:'Cache · 适配',jpgIDB4K:'IndexedDB · 固定 4K',jpgCache4K:'Cache · 固定 4K',base:'无壁纸',idb:'A · IndexedDB',cache:'B · Cache Storage',static:'C · 静态资源',early:'提前插入 WebP',jpeg:'提前插入 JPEG'}
+let quantile=.5
+function stat(rows,key,q=quantile){
+  const values=rows.map(r=>key==='full'?Math.max(r.fcp,r.paint||0):r[key]).filter(Number.isFinite).sort((a,b)=>a-b)
+  const n=values.length
+  if(!n)return null
+  return q===.5?(values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2:values[Math.ceil(n*q)-1]
+}
+const show=v=>v===null?'—':Number(v.toFixed(2)).toString()
+const delta=v=>(v>0?'+':'')+show(v)
+function table(title,rows,history,memory=false){
+  const block=document.createElement('section')
+  const header=['方案','未同步','壁纸绘制','晚于首帧','读取','解码等待','FCP','完整增量','输入增量','输入就绪','长任务峰值','CLS 峰值','外网请求']
+  if(memory)header.push('工作集 Δ MiB')
+  const h=document.createElement('h2')
+  h.textContent=title+' · 每组 '+rows.base.length+' 次'
+  block.append(h)
+  const grid=document.createElement('table')
+  grid.innerHTML='<thead><tr>'+header.map(name=>'<th>'+name+'</th>').join('')+'</tr></thead>'
+  const max=Math.max(1,...Object.values(rows).map(list=>stat(list,'paint')))
+  const issues=[]
+  for(const [key,label] of Object.entries(modes)){
+    if(!rows[key])continue
+    const list=rows[key], tr=grid.insertRow()
+    const late=list.filter(v=>v.gap>0).length
+    const requests=list.reduce((n,r)=>n+r.requests,0)
+    const extra=(k,q)=>stat(list,k,q)-stat(rows.base,k,q)
+    const values=[label,key==='base'?'—':late+'/'+list.length,...['paint','gap','read','decode','fcp'].map(k=>show(stat(list,k))),delta(extra('full')),delta(extra('input')),show(stat(list,'input')),show(stat(list,'longTasks',1)),show(stat(list,'cls',1)),requests]
+    if(memory){
+      const m=d.multi[key]
+      values.push(m.before===null||m.after===null?'—':delta(m.after-m.before))
+    }
+    for(const value of values)tr.insertCell().textContent=value
+    const metrics={fcp:'FCP',input:'输入',requests:'外网请求',cls:'CLS',longTasks:'长任务',animated:'动画'}
+    if(key!=='base') Object.assign(metrics,{paint:'壁纸',gap:'时间差'})
+    const fail=[], trends=[]
+    for(const [k,name] of Object.entries(metrics)){
+      const values=[.5,.95,1].map(q=>stat(list,k,q))
+      const result=assessment(k,values)
+      if(result!=='达标')fail.push(name+' '+result)
+      if(history?.[key]){
+        for(const q of [.5,.95]){
+          const warning=regression(k,stat(list,k,q),stat(history[key],k,q))
+          if(warning)trends.push(name+' P'+q*100+' '+warning)
+        }
+      }
+    }
+    if(key!=='base'){
+      if(late)fail.push('有晚到')
+      if([.5,.95].some(q=>extra('full',q)>16))fail.push('完整增量 > 16')
+      if([.5,.95].some(q=>extra('input',q)>5))fail.push('输入增量 > 5')
+      tr.cells[2].appendChild(document.createElement('i')).style.width=100*stat(list,'paint')/max+'%'
+    }
+    tr.cells[0].className=fail.length?'warn':'ok'
+    tr.cells[0].append(fail.length?' · 未通过':list.length<30?' · 样本少':' · 初筛通过')
+    if(fail.length||trends.length) issues.push(label+'　'+[...fail,...trends].join('，'))
+  }
+  block.append(grid)
+  for(const issue of issues){
+    const p=document.createElement('p')
+    p.className='warn'
+    p.textContent=issue
+    block.append(p)
+  }
+  $('#tables').append(block)
+}
+function draw(q){
+  quantile=q
+  $('#med').setAttribute('aria-pressed',q===.5)
+  $('#tail').setAttribute('aria-pressed',q===.95)
+  $('#tables').replaceChildren()
+  for(const [width,rows] of Object.entries(d.warm)){
+    const jpg=d.sizes['jpeg'+width]
+    const size=d.variant==='photo'?'匹配 JPEG '+Math.round(jpg/1024)+' KiB':'WebP '+Math.round(d.sizes[width]/1024)+' KiB'+(jpg?' / JPEG '+Math.round(jpg/1024)+' KiB':'')
+    table('热启动 · '+width+' × '+width*9/16+' · '+size,rows,prior?.warm[width])
+  }
+  if(!d.cold)return
+  table('Chrome 重启后首个测试页 · 4K',d.cold,prior?.cold)
+  table('4K 连续开页并保留 · 累计',Object.fromEntries(Object.entries(d.multi).map(([k,v])=>[k,v.rows])),prior?.multi && Object.fromEntries(Object.entries(prior.multi).map(([k,v])=>[k,v.rows])),true)
+}
+$('#env').textContent='v'+d.version+' · '+d.os+' · Chrome '+d.chrome+(d.variant==='photo'?' · 视口匹配 · ':' · 1366 × 768 · ')+(d.custom?'本地输入':'固定合成测试图')+' · '+d.date
+$('#med').onclick=()=>draw(.5)
+$('#tail').onclick=()=>draw(.95)
+$('#compare').onclick=()=>$('input').click()
+$('input').onchange=async e=>{
+  try{
+    const candidate=JSON.parse(await e.target.files[0].text())
+    if(!candidate.warm || candidate.variant!==d.variant || candidate.custom!==d.custom ||
+       JSON.stringify(candidate.sizes)!==JSON.stringify(d.sizes) ||
+       Object.keys(candidate.warm['1920']).join()!==Object.keys(d.warm['1920']).join())throw Error()
+    prior=candidate
+    draw(quantile)
+    $('#history').textContent='对照 v'+prior.version+' · Chrome '+prior.chrome+'。下方标记退化项，请确认输入图与硬件一致。'
+  }catch{
+    prior=null
+    draw(quantile)
+    $('#history').textContent='报告格式、方案或图片大小不匹配。'
+  }
+  e.target.value=''
+}
+function save(ext,body){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([body],{type:ext==='html'?'text/html':'application/json'}))
+  a.download='wallpaper-'+d.version+'.'+ext
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('#json').onclick=()=>save('json',JSON.stringify(d,null,2))
+$('#html').onclick=()=>{
+  const copy=document.documentElement.cloneNode(true)
+  copy.querySelector('#history').textContent=''
+  copy.querySelector('#tables').replaceChildren()
+  save('html','<!doctype html>'+copy.outerHTML)
+}
+draw(.5)
+if(location.hostname==='127.0.0.1'){
+  $('#life').textContent='临时报告 · 最后一个页面关闭约 10 秒后失效。'
+  const stream=new EventSource(location.pathname+'/live')
+  addEventListener('pagehide',()=>stream.close())
+}else $('#life').textContent='离线报告'
+</script></html>

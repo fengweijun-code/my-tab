@@ -13,6 +13,7 @@ export function openSettings() {
     </header>
     <label class="preference">显示时钟<input type="checkbox"></label>
     <label class="preference">搜索引擎<select></select></label>
+    <button id="background" class="preference">背景壁纸 <span aria-hidden="true">›</span></button>
     <button id="manage" class="preference">数据管理 <span aria-hidden="true">›</span></button>
     <div class="version">My Tab · v${version}</div>`
   if (reloadNeeded) {
@@ -30,6 +31,13 @@ export function openSettings() {
       toggle.checked = !toggle.checked
       alert('时钟设置保存失败，请检查本地存储空间。')
     }
+  }
+  dialog.querySelector('#background').onclick = async () => {
+    const { openWallpaper } = await import('./wallpaper-settings.js')
+    if (!dialog.open) return
+    dialog.close()
+    dialog.remove()
+    openWallpaper(openSettings)
   }
   dialog.querySelector('#manage').onclick = async () => {
     const { openData } = await import('./data.js')

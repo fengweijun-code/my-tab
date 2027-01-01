@@ -1,6 +1,17 @@
 // Installed only by the external runner, before navigation.
 (() => {
-  const result = window.myTabProbe = { cls: 0 }
+  const result = window.myTabProbe = { cls: 0, animated: 0 }
+  for (const event of ['animationstart','transitionstart']) {
+    document.addEventListener(event, e => {
+      if (e.target.matches('html,body,main,#wall,#wallpaper')) result.animated = 1
+    }, true)
+  }
+  if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+    result.longTasks = 0
+    new PerformanceObserver(list => {
+      result.longTasks += list.getEntries().length
+    }).observe({ type:'longtask', buffered:true })
+  }
   let start = 0, last = 0, score = 0
   new PerformanceObserver(list => {
     for (const e of list.getEntries()) {

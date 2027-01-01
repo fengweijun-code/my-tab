@@ -6,10 +6,10 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT/'dist'
 version = json.loads((ROOT/'manifest.json').read_text(encoding='utf8'))['version']
-files = ['index.html','manifest.json','home.js','search.js','settings.js','editor.js', 'editor.css','data.js','store.js','data.css','vue.js']
+files = ['index.html','manifest.json','home.js','search.js','settings.js','wallpaper.js','wallpaper-settings.js','editor.js', 'editor.css','data.js','store.js','data.css','vue.js']
 files += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'icons').glob('*.svg'))]
 tools = ['README.md','run.bat','run.py','measure.py','probe.js','report.py','report.html',
-         'baseline.json','requirements.txt']
+         'baseline.json','requirements.txt','criteria.js','wallpaper.py','wallpaper.html','wall.js','wall_fixture.js','WALLPAPER.md']
 if (DIST/'manifest.json').read_bytes() != (ROOT/'manifest.json').read_bytes():
     raise SystemExit('Run npm run build first')
 if (DIST/'settings.js').read_bytes() != (ROOT/'settings.js').read_bytes():

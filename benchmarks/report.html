@@ -19,7 +19,7 @@ em{color:#b25222;font-style:normal}#note{font-size:13px}.row{justify-content:spa
 <button id="json">导出 JSON</button><button id="html">保存 HTML</button></nav></header>
 <h1></h1><p id="env"></p><nav id="tabs"></nav>
 <section><div class="row"><b id="title"></b><small id="ref"></small></div>
-<table><thead><tr><th>指标</th><th>P50</th><th>P95</th><th>最大值</th><th>对照 P50</th><th>变化</th></tr></thead><tbody></tbody></table>
+<table><thead><tr><th>指标</th><th>P50</th><th>P95</th><th>最大值</th><th>对照 P50</th><th>变化</th><th>验收与趋势</th></tr></thead><tbody></tbody></table>
 <p id="note"></p></section>
 <p>耗时单位为 ms。蓝条显示各项中位数相对自身最大值的比例。变化按中位数计算，正数表示数值增加。跨设备或跨浏览器版本的数据仅供参考。</p>
 <p>打开耗时包含测试驱动开销。输入就绪指脚本成功写入并读回文本。分组切换包含两次动画帧等待。堆内存反映执行环境的采样，可能包含多个标签页，受垃圾回收影响。实际操作体验仍需人工验证。</p>
@@ -29,8 +29,9 @@ em{color:#b25222;font-style:normal}#note{font-size:13px}.row{justify-content:spa
 const $=s=>document.querySelector(s)
 const [data,baseline]=JSON.parse($('#payload').textContent)
 let ref=baseline, selected=Object.keys(data.cases)[0]
+/*CRITERIA*/
 const names={offline:'断网日常',multi:'20 页 · 切换',memory:'切换前后',empty:'空白',light:'轻度',daily:'日常',heavy:'重度',large:'千站点',single:'单组压力',native:'Chrome 原生'}
-const labels={before:'切换前堆（MiB）',after:'切换后堆（MiB）',fcp:'首次内容绘制',input:'输入就绪',ready:'核心 DOM 就绪',icons:'图标与布局',switch:'切换分组',tab:'自动打开至 DOM 加载',heap:'JS 堆（MiB）',cls:'布局偏移',requests:'HTTP(S) 请求数'}
+const labels={longTasks:'首屏长任务',animated:'整页或壁纸动画',backgroundCPU:'后台主线程忙碌率（%）',before:'切换前堆（MiB）',after:'切换后堆（MiB）',fcp:'首次内容绘制',input:'输入就绪',ready:'核心 DOM 就绪',icons:'图标与布局',switch:'切换分组',tab:'自动打开至 DOM 加载',heap:'JS 堆（MiB）',cls:'布局偏移',requests:'HTTP(S) 请求数'}
 const fmt=n=>Number.isFinite(n)?+n.toFixed(4):'—'
 function stats(rows,key) {
   if(!rows) return []
@@ -48,14 +49,23 @@ function draw(){
   for(const [key,title] of Object.entries(labels)){
     const [mid,high,max]=stats(rows,key)
     if(!Number.isFinite(mid)) continue
-    const [old]=stats(ref.cases[selected] || ref.cases.native,key)
+    const reference=stats(ref.cases[selected] || ref.cases.native,key)
+    const [old]=reference
     const tr=body.insertRow()
     const diff=Number.isFinite(old)&&old>0?(mid/old-1)*100:null
     for(const v of [title,fmt(mid),fmt(high),fmt(max),fmt(old),diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)+'%'])tr.insertCell().textContent=v
     if(max>0) tr.cells[0].appendChild(document.createElement('i')).style.width=100*mid/max+'%'
-    if(diff>10 && mid-old>=(key==='heap'?1:5))tr.cells[5].style.color='#b25222'
+    const verdict=assessment(key,[mid,high,max])
+    const notes=ref.cases[selected]?['P50','P95'].map((q,i)=>{
+      const warning=regression(key,[mid,high][i],reference[i])
+      return warning ? q+' '+warning : ''
+    }).filter(Boolean):[]
+    const cell=tr.insertCell()
+    cell.textContent=[verdict,...notes].filter(Boolean).join(' · ') || '—'
+    if(notes.length || (verdict && verdict!=='达标'))cell.style.color='#b25222'
   }
   $('#note').textContent=(rows.length<30?'样本少于 30 轮，仅用于快速检查。 ':'')+(ref.chrome!==data.chrome?'浏览器版本不同。 ':'')+(ref.cases.native?'原生页仅比较共同指标。':'')
+  if(selected==='memory' && rows[0].backgroundCPU===undefined)$('#note').textContent+='未确认后台页隐藏状态，后台忙碌率未测。'
   for(const b of $('#tabs').children)b.classList.toggle('active',b.dataset.key===selected)
 }
 for(const k of Object.keys(data.cases)){

@@ -75,8 +75,12 @@ def endurance(ctx, setup):
     ctx.set_offline(True)
     setup.evaluate('data=>chrome.storage.local.set(data)', fixture('daily'))
     rows = [sample(ctx, 'daily') for _ in range(5)]
-    tabs = [setup]
-    for _ in range(19):
+    with ctx.expect_page() as pending:
+        setup.evaluate("chrome.tabs.create({active:false,url:chrome.runtime.getURL('index.html')})")
+    hidden = pending.value
+    hidden.wait_for_load_state('domcontentloaded')
+    tabs = [setup,hidden]
+    for _ in range(18):
         page = ctx.new_page()
         page.goto('chrome://newtab/')
         page.wait_for_selector('#new-group', timeout=8000)
@@ -95,8 +99,19 @@ def endurance(ctx, setup):
       return rows
     }""")
     after = cdp.send('Runtime.getHeapUsage')['usedSize']
+    memory = dict(before=before/1048576, after=after/1048576)
+    if hidden.evaluate('document.hidden'):
+        bg = ctx.new_cdp_session(hidden)
+        bg.send('Performance.enable')
+        def durations():
+            return {m['name']:m['value'] for m in bg.send('Performance.getMetrics')['metrics']}
+        first = durations()
+        page.wait_for_timeout(5000)
+        last = durations()
+        if hidden.evaluate('document.hidden'):
+            memory['backgroundCPU'] = 100*(last['TaskDuration']-first['TaskDuration'])/(last['Timestamp']-first['Timestamp'])
     print('20 tabs, 100 switches, offline OK', flush=True)
-    return dict(offline=rows, multi=switches, memory=[dict(before=before/1048576, after=after/1048576)])
+    return dict(offline=rows, multi=switches, memory=[memory])
 
 
 def measure(folder, cases, rounds):
