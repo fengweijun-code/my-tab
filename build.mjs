@@ -50,8 +50,10 @@ if (previous) {
 }
 
 const template = await readFile('Search.html', 'utf8')
-const css = await readFile('style.css', 'utf8')
+const css = (await readFile('style.css', 'utf8')) + (await readFile('glass.css', 'utf8'))
 const search = await renderToString(createSSRApp({ template }))
+// A static displacement map bends only the backdrop around the search field.
+const lens = await readFile('search-lens.svg', 'utf8')
 const page = `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -62,6 +64,7 @@ const page = `<!doctype html>
   <style>${css}</style>
 </head>
 <body>
+  ${lens}
   <aside id="groups" aria-label="快捷入口分组"></aside>
   <button id="settings" data-version="${version}" aria-label="设置" title="设置">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
@@ -89,7 +92,7 @@ const page = `<!doctype html>
 const out = 'dist'
 await mkdir(out, { recursive: true })
 await writeFile(out + '/index.html', page)
-for (const file of ['manifest.json', 'home.js', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'wallpaper.js', 'wallpaper-settings.js', 'data.js', 'store.js', 'data.css']) {
+for (const file of ['manifest.json', 'home.js', 'context-menu.js', 'context-menu.css', 'search.js', 'editor.js', 'editor.css', 'settings.js', 'wallpaper.js', 'wallpaper-settings.js', 'data.js', 'store.js', 'data.css']) {
   await copyFile(file, out + '/' + file)
 }
 await copyFile('node_modules/vue/dist/vue.runtime.esm-browser.prod.js', out + '/vue.js')

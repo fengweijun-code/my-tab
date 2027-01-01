@@ -59,6 +59,23 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
         assert tab.evaluate('document.documentElement.style.backgroundColor') == 'rgb(28, 41, 39)'
         assert index.pop('crop') == [1280, 720]
         check_image(tab, 1280, 720)
+        other = browser.new_page()
+        other.goto('chrome://newtab/')
+        check_image(other, 1280, 720)
+        tab.bring_to_front()
+        for show in (False, True):
+            tab.click('#settings')
+            tab.click('#background')
+            tab.click('.background-choice')
+            tab.reload()
+            for page in (tab, other):
+                if show:
+                    check_image(page, 1280, 720)
+                else:
+                    page.wait_for_selector('#wallpaper', state='detached')
+                    assert page.evaluate("getComputedStyle(document.documentElement).backgroundImage.includes('radial-gradient')")
+                assert page.evaluate('JSON.parse(localStorage.wallpaper).id') == index['id']
+        other.close()
         cdp = browser.new_cdp_session(tab)
         for width, height in [(800, 960), (1280, 720)]:
             cdp.send('Emulation.setDeviceMetricsOverride', dict(

@@ -6,6 +6,29 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.8.0 (2027-01-01)
+
+#### 浅色流光与玻璃界面（`glass.css` / `search-lens.svg` / `style.css` / `wallpaper*.js`）
+- **默认浅色流光背景与毛玻璃质感**：`build.mjs` 将 `glass.css` 合并内联至主样式，并在页面嵌入静态 SVG 位移滤镜 `search-lens.svg`（`#search-lens`，`scale="14"`）为搜索框边缘提供轻微背景折射；分组栏、设置按钮、快捷入口与弹窗统一采用半透明高光玻璃材质，适配 `prefers-reduced-motion`（`150ms` 悬停微抬与按压缩放）与 `prefers-reduced-transparency`（降级纯色背景）。
+- **无损切换背景模式**：已有壁纸继续默认显示；`wallpaper.js` 新增 `usePastel()`（`localStorage` 键名 `pastelBackground`，支持跨标签页同步），「背景壁纸」弹窗新增「切换到浅色流光 · 保留我的壁纸 / 切回我的壁纸」按钮，可随时切换而无需删除原图；原「恢复默认」按钮更名为「移除壁纸」，应用新壁纸时自动清除流光开关。
+- **细节调整（`style.css`）**：`time` 宽度收敛为 `fit-content` 并居中，确保时钟右键仅命中数字区域；`.wall-preview` 默认底色改为 `var(--pastel)`；清理已被 `glass.css` 替代的旧版 `.has-wallpaper` 纯白底覆盖规则。
+
+#### 统一右键菜单与极简模式（`context-menu.js` / `context-menu.css` / `home.js`）
+- **按需加载与 Popover 菜单**：以 `home.js` 单一 `contextmenu` 委托取代原有的独立右键事件（带 `menuRequest` 防竞态与节点有效性校验）；首次右键时动态加载 `context-menu.js` 并等待 `context-menu.css` 加载完成，基于原生 `popover="auto"`（`role="menu"`）实现视口边缘 `6px` 避让与关闭自动清理。
+- **四类上下文菜单**：
+  - 空白区域：添加网站 / 添加分组（极简模式隐藏）、更换壁纸、显示时钟（隐藏时出现）、极简模式切换、数据管理、设置。
+  - 网站入口（`data-shortcut`）：编辑网站、移动至分组（二级菜单，支持返回）、删除网站（确认后删除）。
+  - 分组按钮：编辑分组、设为默认分组（已是默认时隐藏）、迁移删除（仅剩 1 组时隐藏，直达 `groupEditor(group, true)` 删除迁移视图）。
+  - 时钟区域：时钟设置（自动聚焦开关）、隐藏时钟、极简模式切换。
+- **极简模式（`body.minimal`）**：隐藏设置按钮、分组栏、快捷入口与提示气泡，仅影响当前标签页；可通过空白处右键或按 `Escape`（无打开的弹窗/菜单时）退出。
+- **原生菜单与无障碍支持**：`form`、`dialog`、`input`、`textarea`、`[contenteditable]`、`#context-menu` 以及按住 `Shift` 右键均保留浏览器原生菜单；支持 `ArrowUp` / `ArrowDown` / `Home` / `End` / `ArrowLeft` / `ArrowRight` / `Tab` 键盘导航，并在 `resize` / `blur` / `scroll` / 壁纸变更时自动收起；菜单同步适配 `.has-wallpaper` 暗色半透与 `prefers-reduced-transparency` 降级。同步将快捷入口与分组提示更新为「右键管理」。
+
+#### 测试、构建与文档（`tests/` / `build.mjs` / `benchmarks/pack.py` / `README*.md`）
+- 新增 `tests/context_menu.py` 端到端测试（覆盖原生输入框保留菜单、按需加载、桌面及 `375×440` 边缘避让、键盘导航、增删改移、时钟显隐、极简模式、壁纸半透毛玻璃菜单与单组禁止删除）；扩展 `tests/wallpaper.py` 验证双标签页与刷新下浅色流光/壁纸无损切换。
+- `build.mjs` 与 `benchmarks/pack.py` 纳入 `context-menu.js` 与 `context-menu.css`。
+- 移除 `README.md` 与 `README.zh-CN.md` 顶部的标语引用块（`Fast to open, yours to keep.`）。
+- `manifest.json` 与 `package.json` 版本号由 `0.7.3` 升级至 `0.8.0`（按 `VERSIONING.md` 规则新增统一右键菜单及玻璃主题定级次版本）。
+
 ## v0.7.3 (2027-01-01)
 
 #### 改进与体验

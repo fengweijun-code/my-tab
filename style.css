@@ -18,6 +18,8 @@ main {
 }
 time {
   display: block;
+  width: fit-content;
+  margin-inline: auto;
   text-align: center;
   height: 88px;
   font: 300 72px/88px "Segoe UI", system-ui, sans-serif;
@@ -355,12 +357,10 @@ nav span[data-shape="plain"], .icon-preview[data-shape="plain"] {
   color: white;
   text-shadow: 0 1px 4px #000c, 0 0 12px #0008;
 }
-.has-wallpaper main nav span { color: #404550; text-shadow: none; }
-.has-wallpaper main #add span, .has-wallpaper #settings { background: #fffffff2; }
-.has-wallpaper main #add:hover span, .has-wallpaper #settings:hover { background: #eef1f5; }
+.has-wallpaper main nav span { text-shadow: none; }
 .wall-preview {
   aspect-ratio: 16 / 9;
-  background: #fafbfc;
+  background: var(--pastel);
   overflow: hidden;
   border-radius: 10px;
   margin-bottom: 16px;

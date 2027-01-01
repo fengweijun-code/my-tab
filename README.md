@@ -2,8 +2,6 @@
 
 English | [简体中文](./README.zh-CN.md)
 
-> **Fast to open, yours to keep.**
-
 A minimalist, local-first Chrome new tab extension built on Manifest V3. It brings together a quiet clock, multi-engine search, grouped shortcuts, custom icons, adaptive local wallpapers, and full JSON backup/restore—with no backend, no telemetry, and only two permissions (`storage` and `favicon`).
 
 Built with **Vue 3.5.17** build-time SSR, lightweight native ES Modules, and lazy-loaded panels so the main page stays crisp and minimal.
@@ -57,6 +55,8 @@ Everything lives on the new tab page and opens on demand—no extra popup or acc
 | Action | How |
 | :--- | :--- |
 | **Switch search engine** | Click the logo inside the left side of the search bar (or pick it in Settings) |
+| **Pastel background** | Switch between the pastel glass background and your saved wallpaper under Settings → Wallpaper. |
+| **Context menu** | Right-click the background, clock, a shortcut or a group. Press Esc to leave minimal mode in the current tab. Shift + right-click opens the browser menu. |
 | **Add / edit a shortcut** | Click **+** in the grid to add; right-click any shortcut to edit, customize its icon, or delete |
 | **Reorder or move shortcuts** | Drag a shortcut onto another tile to reorder, or onto a group icon to move it |
 | **Manage groups** | Click **+** on the group rail to create; right-click a group to rename, change its icon, set it as default, or delete with shortcut migration; drag to reorder |

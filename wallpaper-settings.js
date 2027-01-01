@@ -1,4 +1,4 @@
-import { saveWallpaper, targetSize, selectSize, sizeIndex, wallpaperColor } from './wallpaper.js'
+import { usePastel, saveWallpaper, targetSize, selectSize, sizeIndex, wallpaperColor } from './wallpaper.js'
 
 async function prepare(file) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 25 * 1024 ** 2)
@@ -52,11 +52,12 @@ export function openWallpaper(back) {
   dialog.innerHTML = `
     <header><h2 id="wall-title">背景壁纸</h2><button aria-label="关闭">×</button></header>
     <div class="wall-preview"></div>
+    <button class="background-choice" hidden></button>
     <input aria-label="选择本地图片" type="file" accept="image/jpeg,image/png,image/webp">
     <p role="status">支持 JPG、PNG、WebP，最大 25 MB。</p>
     <small>壁纸仅保存在本机，不随配置导出或恢复。</small>
     <footer>
-      <button class="delete">恢复默认</button>
+      <button class="delete">移除壁纸</button>
       <button id="wall-back">返回</button>
       <button id="wall-apply" disabled>应用</button>
     </footer>`
@@ -71,6 +72,14 @@ export function openWallpaper(back) {
     canvas.getContext('2d').drawImage(current, 0, 0, canvas.width, canvas.height)
     preview.append(canvas)
   }
+  const choice = find('.background-choice')
+  const pastel = Boolean(localStorage.getItem('pastelBackground'))
+  choice.hidden = !localStorage.getItem('wallpaper')
+  choice.textContent = pastel ? '切回我的壁纸' : '切换到浅色流光 · 保留我的壁纸'
+  choice.onclick = () => {
+    usePastel(!pastel)
+    dialog.close()
+  }
   const input = find('input')
   const apply = find('#wall-apply')
   const reset = find('.delete')
@@ -83,6 +92,7 @@ export function openWallpaper(back) {
   input.onchange = async () => {
     const file = input.files[0]
     if (!file) return
+    choice.hidden = true
     variants = []
     input.disabled = apply.disabled = reset.disabled = true
     status.textContent = '正在处理图片…'
@@ -106,6 +116,7 @@ export function openWallpaper(back) {
     } catch (error) {
       status.textContent = error.name === 'Error' ? error.message : '图片无法读取，请重新选择。'
       input.value = ''
+      choice.hidden = !localStorage.getItem('wallpaper')
     } finally {
       input.disabled = false
       reset.disabled = !localStorage.getItem('wallpaper')
@@ -113,6 +124,7 @@ export function openWallpaper(back) {
   }
   async function save(items) {
     saving = true
+    choice.disabled = true
     input.disabled = apply.disabled = reset.disabled = true
     try {
       await saveWallpaper(items, color)
@@ -124,6 +136,7 @@ export function openWallpaper(back) {
       reset.disabled = !localStorage.getItem('wallpaper')
     } finally {
       saving = false
+      choice.disabled = false
     }
   }
   reset.onclick = () => save([])

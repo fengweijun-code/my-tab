@@ -74,13 +74,20 @@ export async function saveWallpaper(variants, color) {
     store.clear()
     for (const { size, blob } of variants) store.put(blob, size)
   })
+  localStorage.removeItem('pastelBackground')
   if (variants.length) localStorage.setItem(key, index)
   else localStorage.removeItem(key)
   update()
 }
 
+export function usePastel(enabled) {
+  if (enabled) localStorage.setItem('pastelBackground', '1')
+  else localStorage.removeItem('pastelBackground')
+  update()
+}
+
 async function refresh() {
-  const index = localStorage.getItem(key)
+  const index = !localStorage.getItem('pastelBackground') && localStorage.getItem(key)
   const root = document.documentElement
   root.classList.toggle('has-wallpaper', Boolean(index))
   if (!index) {
@@ -149,7 +156,7 @@ function update() {
   refresh().catch(() => console.warn('无法读取本地壁纸'))
 }
 window.addEventListener('storage', event => {
-  if (event.key === key || event.key === null) update()
+  if (event.key === key || event.key === 'pastelBackground' || event.key === null) update()
 })
 window.addEventListener('resize', update)
 update()

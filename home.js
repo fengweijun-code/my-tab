@@ -145,16 +145,13 @@ function loadIcon(tile, item) {
 function shortcut(item) {
   const link = document.createElement('a')
   link.href = item.url
-  link.title = item.name + ' · 右键编辑'
+  link.title = item.name + ' · 右键管理'
+  link.dataset.shortcut = item.id
   const tile = document.createElement('span')
   loadIcon(tile, item)
   const label = document.createElement('small')
   label.textContent = item.name
   link.append(tile, label)
-  link.oncontextmenu = event => {
-    event.preventDefault()
-    edit(item)
-  }
   link.ondragstart = () => { dragging = item.id }
   link.ondragover = event => {
     if (!dragging || dragging === item.id) return
@@ -310,13 +307,9 @@ function groupButton(group) {
   const button = document.createElement('button')
   button.dataset.group = group.id
   button.setAttribute('aria-label', group.name)
-  button.setAttribute('aria-description', '右键编辑，拖动排序')
+  button.setAttribute('aria-description', '右键管理，拖动排序')
   button.append(symbol(group.icon))
   button.onclick = () => selectGroup(group.id)
-  button.oncontextmenu = event => {
-    event.preventDefault()
-    groupEditor(group)
-  }
   button.draggable = true
   button.ondragstart = event => {
     movingGroup = group.id
@@ -385,7 +378,7 @@ function deleteGroup(form, dialog, group) {
   }
 }
 
-function groupEditor(group) {
+function groupEditor(group, deleting = false) {
   const dialog = document.createElement('dialog')
   dialog.setAttribute('aria-labelledby', 'group-heading')
   dialog.innerHTML = `<form>
@@ -444,6 +437,7 @@ function groupEditor(group) {
   }
   dialog.onclose = () => dialog.remove()
   document.body.append(dialog)
+  if (deleting) deleteGroup(form, dialog, group)
   dialog.showModal()
 }
 
@@ -469,5 +463,19 @@ for (const type of ['mouseover', 'focusin', 'dragenter']) rail.addEventListener(
 for (const type of ['mouseout', 'focusout', 'click', 'scroll', 'dragleave', 'drop', 'contextmenu']) {
   rail.addEventListener(type, () => { tip.hidden = true })
 }
+
+let menuRequest = 0
+document.addEventListener('contextmenu', async event => {
+  const request = ++menuRequest
+  const target = event.target
+  if (event.shiftKey || target.closest('form, dialog, input, textarea, [contenteditable], #context-menu')) return
+  event.preventDefault()
+  const { clientX: x, clientY: y } = event
+  try {
+    const { openMenu } = await import('./context-menu.js')
+    if (request !== menuRequest || !target.isConnected || document.querySelector('dialog')) return
+    openMenu({ target, x, y, groups, items, active, edit, groupEditor, updateGroups, save })
+  } catch { report() }
+})
 
 init().catch(report)

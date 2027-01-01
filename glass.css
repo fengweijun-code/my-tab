@@ -1,0 +1,112 @@
+/* Keep the arcs fixed while the shortcut grid scrolls. */
+:root {
+  --pastel:
+    radial-gradient(ellipse 92% 88% at 0 0, #f5f9ed80, transparent 80%),
+    radial-gradient(ellipse 70% 105% at 110% 60%, #ffd9b68f, transparent 80%),
+    radial-gradient(ellipse 139% 176% at -24% -101%,
+      #e2f3ed 58%, #c6e7ec 74%, #c2dfe8 76%, #b4d2e6 77%, #b2c8e6 85%,
+      #a8bddc 87.4%, #c1ccf0 87.8%, #afbde9 90%, #abaedc 98.8%,
+      #9fa6d0 99.9%, #dac8e3 100.1%, #d7bfd6 109%, #d3b9cb 110.8%,
+      #f0ded8 111%, #efcfc3 120%, #f4ddc9);
+  --ink: #243947;
+  --rim: 1px solid #ffffff52;
+  --surface: linear-gradient(155deg, #ffffff18, #ffffff03 55%, #ffffff0e), #ffffff05;
+  --panel: linear-gradient(145deg, #ffffff79, #f7f8ff8c);
+  --depth: inset 0 1px 0 #ffffff86, inset 0 -1px 1px #51628114,
+    0 3px 5px #30426512, 0 9px 23px #3447661a;
+  --highlight: #ffffff52;
+}
+html:not(.has-wallpaper) {
+  background-image: var(--pastel);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-color: #d4dcf2;
+}
+.has-wallpaper {
+  --ink: #fff;
+  --surface: linear-gradient(150deg, #ffffff10, transparent 60%, #ffffff08), #0a14281a;
+  --rim: 1px solid #ffffff3d;
+  --depth: inset 0 1px 0 #ffffff4d, inset 0 -1px 1px #ffffff12,
+    0 4px 7px #0001, 0 10px 24px #0002;
+  --highlight: #ffffff25;
+  --panel: linear-gradient(145deg, #ffffffb0, #eff3ffb9);
+}
+time, nav > *, #groups button, #settings, #engine,
+main form button[type=submit], main input { color: var(--ink); }
+main input { background: transparent; }
+main input::placeholder { color: currentColor; opacity: .74; }
+main form, #groups, #settings, nav span:not([data-shape="plain"]), #add span {
+  background: var(--surface);
+  border: var(--rim);
+  box-shadow: var(--depth);
+}
+main form, #groups, #settings {
+  backdrop-filter: blur(3px) saturate(125%);
+}
+main form { position: relative; z-index: 1; }
+html:not(.has-wallpaper) main form {
+  backdrop-filter: url(#search-lens) blur(1px) saturate(115%);
+}
+main form:focus-within {
+  border-color: #ffffff94;
+  box-shadow: var(--depth), 0 0 0 2px #536d9f24;
+}
+main form button:hover, #groups button:hover { background: var(--highlight); }
+#groups { border-radius: 25px; }
+#settings { box-sizing: border-box; border-radius: 50%; }
+#groups button { border-radius: 50%; }
+#groups [aria-pressed=true], #groups button.target {
+  background: #ffffff60;
+  box-shadow: inset 0 1px 1px #fff9, 0 2px 6px #293d631a;
+  color: #254573;
+}
+#new-group::before { border-color: currentColor; opacity: .23; }
+#add span, nav span { color: var(--ink); }
+.has-wallpaper :is(main form, #settings, #groups) {
+  backdrop-filter: blur(5px) saturate(130%) brightness(.84);
+}
+.has-wallpaper nav span:not([data-shape="plain"]) { background-color: #f3f7ff5a; color: #243447; }
+.has-wallpaper #add span { background-color: #14213e32; color: white; }
+nav a:hover span:not([data-shape="plain"]), #add:hover span, #settings:hover {
+  background: var(--surface);
+  background-color: #ffffff70;
+  color: #253c55;
+}
+#engines, dialog {
+  background: var(--panel);
+  border: 1px solid #ffffff96;
+  backdrop-filter: blur(22px) saturate(130%);
+  box-shadow: inset 0 1px 0 #ffffffac, 0 10px 34px #18274322;
+  color: #243947;
+}
+#engines button:hover, .preferences header button:hover { background: #ffffff73; }
+dialog::backdrop { background: #16254518; }
+dialog :is(input:not([type=checkbox]), select), footer button:not(:last-child):not(.delete) {
+  background: #ffffff8c;
+  border-color: #ffffffc2;
+}
+.preference { border-color: #5567951c; }
+.background-choice {
+  width: 100%;
+  padding: 10px;
+  color: #274b81;
+  background: #ffffff8c;
+  border-radius: 12px;
+  font: inherit;
+}
+.background-choice:hover { background: #ffffffca; }
+@media (prefers-reduced-motion: no-preference) {
+  #groups button, #settings, nav span, main form button {
+    transition: transform 150ms ease-out, background-color 150ms ease-out;
+  }
+  nav a:hover span, #add:hover span { transform: translateY(-2px); }
+  #groups button:active, #settings:active, nav a:active span, #add:active span,
+  main form button:active { transform: scale(.94); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --surface: white; --panel: white; }
+  .has-wallpaper { --surface: #1b2638; --panel: white; }
+  .has-wallpaper nav span:not([data-shape="plain"]) { background: white; color: #243447; }
+  html:not(.has-wallpaper) main form { backdrop-filter: none; }
+  :is(html,html.has-wallpaper) :is(main form, #groups, #settings, #engines, dialog) { backdrop-filter: none; }
+}
