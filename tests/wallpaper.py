@@ -5,22 +5,22 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
 
 
-def apply_image(page, width, height):
+def apply_image(page, width, height, color='#1c2927'):
     page.click('#settings')
     page.click('#background')
-    page.locator('dialog input[type=file]').evaluate("""async (input, [w,h]) => {
+    page.locator('dialog input[type=file]').evaluate("""async (input, [w,h,color]) => {
       const canvas = document.createElement('canvas')
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext('2d')
-      ctx.fillStyle = '#1c2927'
+      ctx.fillStyle = color
       ctx.fillRect(0, 0, w, h)
       const blob = await new Promise(resolve => canvas.toBlob(resolve))
       const data = new DataTransfer()
       data.items.add(new File([blob], 'fixture.png', {type:'image/png'}))
       input.files = data.files
       input.dispatchEvent(new Event('change'))
-    }""", [width, height])
+    }""", [width, height, color])
     page.click('#wall-apply')
     page.wait_for_selector('dialog', state='detached')
     return page.evaluate('JSON.parse(localStorage.wallpaper)')
@@ -55,6 +55,7 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
         assert tab.evaluate("getComputedStyle(document.body).animationName") == 'tab-open'
         assert not tab.locator('main input').is_disabled()
         index = apply_image(tab, 1600, 1200)
+        assert tab.locator('html.dark-wallpaper').count() == 1
         assert index.pop('color') == '#1c2927'
         assert tab.evaluate('document.documentElement.style.backgroundColor') == 'rgb(28, 41, 39)'
         assert index.pop('crop') == [1280, 720]
@@ -105,6 +106,11 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
         check_image(tab, 1280, 720)
         assert 'crop' not in apply_image(tab, 640, 480)
         check_image(tab, 640, 480)
+        apply_image(tab, 640, 480, '#fffaf1')
+        tab.reload()
+        check_image(tab, 640, 480)
+        assert tab.locator('html.has-wallpaper:not(.dark-wallpaper)').count() == 1
+        assert tab.eval_on_selector('time', 'el => getComputedStyle(el).color') == 'rgb(31, 52, 73)'
         tab.click('#settings')
         tab.click('#background')
         tab.click('dialog .delete')

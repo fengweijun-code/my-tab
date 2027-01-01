@@ -1,19 +1,23 @@
 /* Keep the arcs fixed while the shortcut grid scrolls. */
 :root {
   --pastel:
-    radial-gradient(ellipse 92% 88% at 0 0, #f5f9ed80, transparent 80%),
-    radial-gradient(ellipse 70% 105% at 110% 60%, #ffd9b68f, transparent 80%),
+    radial-gradient(ellipse 58% 76% at 6% 4%, #eafff4ae, transparent 86%),
+    radial-gradient(ellipse 66% 78% at 84% 82%, #ffe7ce70, transparent 80%),
+    radial-gradient(ellipse 70% 105% at 110% 60%, #ffcad180, transparent 80%),
     radial-gradient(ellipse 139% 176% at -24% -101%,
-      #e2f3ed 58%, #c6e7ec 74%, #c2dfe8 76%, #b4d2e6 77%, #b2c8e6 85%,
-      #a8bddc 87.4%, #c1ccf0 87.8%, #afbde9 90%, #abaedc 98.8%,
-      #9fa6d0 99.9%, #dac8e3 100.1%, #d7bfd6 109%, #d3b9cb 110.8%,
+      #e2f3ed 58%, #b7e7ea 73%, #afd5e4 76%, #cee8f4 76.4%, #b3d1ed 80%, #a4bfdf 85%,
+      #99b4da 87.2%, #c2d1fc 87.65%, #afbfed 90%, #aaa9de 98.8%,
+      #999bcf 99.85%, #e1d3f3 100.15%, #debfdb 105%, #cfafce 110.8%,
       #f0ded8 111%, #efcfc3 120%, #f4ddc9);
-  --ink: #243947;
+  --ink: #1f3449;
+  --selected-ink: #135493;
+  --selected: linear-gradient(135deg, #ffffffa6, #e1f3ff70);
+  --edge: inset 0 1px 0 #ffffffb8, inset 1px 0 #ffffff40, inset 0 -1px 1px #40507718;
+  --lift: var(--edge), 0 2px 4px #263d6814, 0 6px 14px -5px #263d6836;
   --rim: 1px solid #ffffff52;
-  --surface: linear-gradient(155deg, #ffffff18, #ffffff03 55%, #ffffff0e), #ffffff05;
+  --surface: linear-gradient(155deg, #ffffff38, #ffffff03 48%, #ffffff16), #ffffff05;
   --panel: linear-gradient(145deg, #ffffff79, #f7f8ff8c);
-  --depth: inset 0 1px 0 #ffffff86, inset 0 -1px 1px #51628114,
-    0 3px 5px #30426512, 0 9px 23px #3447661a;
+  --depth: var(--edge), 0 3px 6px #30426514, 0 12px 24px -7px #34476638;
   --highlight: #ffffff52;
 }
 html:not(.has-wallpaper) {
@@ -22,11 +26,15 @@ html:not(.has-wallpaper) {
   background-repeat: no-repeat;
   background-color: #d4dcf2;
 }
-.has-wallpaper {
+.dark-wallpaper {
   --ink: #fff;
-  --surface: linear-gradient(150deg, #ffffff10, transparent 60%, #ffffff08), #0a14281a;
+  --selected-ink: #f2fbff;
+  --selected: linear-gradient(140deg, #8ad7ff5c, #6999f32b), #25467173;
+  --edge: inset 0 1px 0 #ffffff63, inset 1px 0 #ffffff1a, inset 0 -1px 1px #ffffff12;
+  --lift: var(--edge), 0 3px 5px #06142829, 0 8px 16px -6px #07102452;
+  --surface: linear-gradient(150deg, #ffffff20, transparent 50%, #ffffff0a), #07162b36;
   --rim: 1px solid #ffffff3d;
-  --depth: inset 0 1px 0 #ffffff4d, inset 0 -1px 1px #ffffff12,
+  --depth: var(--edge),
     0 4px 7px #0001, 0 10px 24px #0002;
   --highlight: #ffffff25;
   --panel: linear-gradient(145deg, #192b40b8, #0d1729a8);
@@ -34,12 +42,20 @@ html:not(.has-wallpaper) {
 time, nav > *, #groups button, #settings, #engine,
 main form button[type=submit], main input { color: var(--ink); }
 main input { background: transparent; }
+time { font-size: clamp(68px, 8.6vh, 86px); letter-spacing: -.035em; }
+nav small { font-weight: 500; }
+#engine { box-shadow: var(--edge); background-color: #ffffff26; }
+#engine:hover, #engine[aria-expanded=true] { background: var(--highlight); }
+#engine:focus-visible, #settings:focus-visible, #groups button:focus-visible,
+nav > :focus-visible span { outline: 2px solid var(--selected-ink); outline-offset: 2px; }
+nav > :focus-visible { outline: none; }
 main input::placeholder { color: currentColor; opacity: .74; }
 main form, #groups, #settings, nav span:not([data-shape="plain"]), #add span {
   background: var(--surface);
   border: var(--rim);
   box-shadow: var(--depth);
 }
+nav span:not([data-shape="plain"]), #add span { box-shadow: var(--lift); }
 main form, #groups, #settings {
   backdrop-filter: blur(3px) saturate(125%);
 }
@@ -48,25 +64,36 @@ html:not(.has-wallpaper) main form {
   backdrop-filter: url(#search-lens) blur(1px) saturate(115%);
 }
 main form:focus-within {
-  border-color: #ffffff94;
-  box-shadow: var(--depth), 0 0 0 2px #536d9f24;
+  border-color: #ffffff80 #ffffff40 #ffffff33 #ffffff66;
+  box-shadow: var(--depth), 0 0 0 2px #7594d01c;
 }
 main form button:hover, #groups button:hover { background: var(--highlight); }
-#groups { border-radius: 25px; }
+#groups { border-radius: 28px; }
 #settings { box-sizing: border-box; border-radius: 50%; }
 #groups button { border-radius: 50%; }
 #groups [aria-pressed=true], #groups button.target {
-  background: #ffffff60;
-  box-shadow: inset 0 1px 1px #fff9, 0 2px 6px #293d631a;
-  color: #254573;
+  background: var(--selected);
+  box-shadow: var(--lift);
+  color: var(--selected-ink);
 }
 #new-group::before { border-color: currentColor; opacity: .23; }
 #add span, nav span { color: var(--ink); }
-.has-wallpaper :is(main form, #settings, #groups) {
-  backdrop-filter: blur(5px) saturate(130%) brightness(.84);
+.dark-wallpaper :is(main form, #settings, #groups) {
+  backdrop-filter: blur(5px) saturate(130%) brightness(.76);
 }
-.has-wallpaper nav span:not([data-shape="plain"]) { background-color: #f3f7ff5a; color: #243447; }
-.has-wallpaper #add span { background-color: #14213e32; color: white; }
+.has-wallpaper:not(.dark-wallpaper) {
+  --surface: linear-gradient(145deg, #ffffff65, #ffffff2b), #ffffff29;
+  --panel: linear-gradient(145deg, #ffffffb3, #f4f7ffc4);
+}
+.has-wallpaper:not(.dark-wallpaper) :is(time, nav small) { text-shadow: 0 1px 5px #fffe; }
+.dark-wallpaper nav span:not([data-shape="plain"]) { background-color: #101d3866; color: white; text-shadow: 0 1px 3px #000a; }
+/* Only built-in single-color marks switch polarity. */
+.dark-wallpaper :is(nav, .picker, #preferred-engine) img:is([src="icons/github.svg"],[src="icons/douyin.svg"]) {
+  filter: brightness(0) invert(1) drop-shadow(0 1px 2px #08142866);
+}
+.dark-wallpaper nav a:hover span:not([data-shape="plain"]), .dark-wallpaper #add:hover span { background-color: #23395888; color: white; }
+.dark-wallpaper main input { text-shadow: 0 1px 4px #0009; }
+.dark-wallpaper main input::placeholder { opacity: .92; }
 nav a:hover span:not([data-shape="plain"]), #add:hover span, #settings:hover {
   background: var(--surface);
   background-color: #ffffff70;
@@ -76,10 +103,13 @@ nav a:hover span:not([data-shape="plain"]), #add:hover span, #settings:hover {
   background: var(--panel);
   border: 1px solid #ffffff96;
   backdrop-filter: blur(22px) saturate(130%);
-  box-shadow: inset 0 1px 0 #ffffffac, 0 10px 34px #18274322;
+  box-shadow: var(--edge), 0 6px 12px #18274312, 0 18px 46px -8px #18274338;
   color: #243947;
 }
-#engines button:hover, .preferences header button:hover { background: #ffffff73; }
+#engines [aria-checked=true], dialog .symbols [aria-pressed=true] {
+  background: var(--selected); color: var(--selected-ink); box-shadow: var(--edge);
+}
+#engines button:hover, .preferences header button:hover { background: var(--highlight); }
 dialog::backdrop { background: #16254518; }
 dialog :is(input:not([type=checkbox]), select), footer button:not(:last-child):not(.delete) {
   background: #ffffff8c;
@@ -104,16 +134,15 @@ dialog :is(input:not([type=checkbox]), select), footer button:not(:last-child):n
   main form button:active { transform: scale(.94); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root { --surface: white; --panel: white; }
-  .has-wallpaper { --surface: #1b2638; --panel: white; }
-  .has-wallpaper nav span:not([data-shape="plain"]) { background: white; color: #243447; }
+  :root, .has-wallpaper:not(.dark-wallpaper) { --surface: white; --panel: white; }
+  .dark-wallpaper { --surface: #1b2638; --panel: #182335; }
   html:not(.has-wallpaper) main form { backdrop-filter: none; }
   :is(html,html.has-wallpaper) :is(main form, #groups, #settings, #engines, dialog) { backdrop-filter: none; }
 }
 
 /* Shared frosted controls, including the top-layer picker. */
 dialog, #engines { --control: #ffffff59; --action: #164f94; --muted: #43566d; --danger: #a12233; }
-.has-wallpaper :is(dialog, #engines) {
+.dark-wallpaper :is(dialog, #engines) {
   color: #f5f9ff;
   border-color: #ffffff38;
   --control: #ffffff1a;
@@ -135,7 +164,7 @@ dialog input::file-selector-button {
   color: inherit; border: none; background: var(--control); border-radius: 9px; cursor: pointer;
 }
 dialog :is(.delete,[role=alert]), dialog #reset-data { color: var(--danger); }
-dialog .symbols button:hover, dialog .symbols [aria-pressed=true] { background: var(--control); color: var(--action); }
+dialog .symbols button:hover { background: var(--control); color: var(--action); }
 dialog .wallpaper-panel :is(small,[role=status]) { color: var(--muted); }
 dialog select, dialog select::picker(select) { appearance: base-select; }
 dialog select { display: flex; justify-content: space-between; align-items: center; cursor: pointer; overflow-wrap: anywhere; }
@@ -162,11 +191,11 @@ dialog option::checkmark { order: 1; margin-left: auto; }
 dialog :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 #group-tip { background: #112135a8; backdrop-filter: blur(12px); border: 1px solid #ffffff40; }
 @media (prefers-reduced-transparency: reduce) {
-  .has-wallpaper { --panel: #182335; }
+  .dark-wallpaper nav span:not([data-shape="plain"]) { background: #1b2638; color: white; }
 }
 
 #notice-title { overflow-wrap: anywhere; }
-.has-wallpaper #engines [aria-checked=true]::after { color: var(--action); }
+.dark-wallpaper #engines [aria-checked=true]::after { color: var(--action); }
 dialog input[type=checkbox]:not([role=switch]) {
   appearance: none; cursor: pointer; background: var(--control); border-radius: 5px; border: var(--rim);
 }

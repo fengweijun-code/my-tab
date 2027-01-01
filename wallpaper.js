@@ -86,11 +86,20 @@ export function usePastel(enabled) {
   update()
 }
 
+// Reuse the cached 8×8 average. No image sampling on the startup path.
+function applyColor(root, color = '#60656d') {
+  root.style.backgroundColor = color
+  const rgb = parseInt(color.slice(1), 16)
+  const lightness = .213 * (rgb >> 16) + .715 * ((rgb >> 8) & 255) + .072 * (rgb & 255)
+  root.classList.toggle('dark-wallpaper', lightness < 156)
+}
+
 async function refresh() {
   const index = !localStorage.getItem('pastelBackground') && localStorage.getItem(key)
   const root = document.documentElement
   root.classList.toggle('has-wallpaper', Boolean(index))
   if (!index) {
+    root.classList.remove('dark-wallpaper')
     root.style.removeProperty('background-color')
     revision++
     displayed = ''
@@ -99,7 +108,7 @@ async function refresh() {
   }
   const metadata = JSON.parse(index)
   // Set the initial background before yielding to IndexedDB.
-  root.style.backgroundColor = metadata.color || '#60656d'
+  applyColor(root, metadata.color || '#60656d')
   const size = selectSize(metadata)
   const next = metadata.id + ':' + size
   if (displayed === next) {
@@ -134,7 +143,7 @@ async function refresh() {
           metadata.color = wallpaperColor(img)
           if (localStorage.getItem(key) === index) {
             localStorage.setItem(key, JSON.stringify(metadata))
-            root.style.backgroundColor = metadata.color
+            applyColor(root, metadata.color)
           }
         } catch {
           // Color caching is optional. Keep the decoded wallpaper visible.

@@ -141,6 +141,12 @@ my-tab/
 - [Windows 性能测试指南（`benchmarks/README.md`）](./benchmarks/README.md)
 - [壁纸专项实验（`benchmarks/WALLPAPER.md`）](./benchmarks/WALLPAPER.md)
 
+## 设计致谢
+
+My Tab 使用 [ruiqichenbiec/design-systems 中的 Lens（透镜）素材库](https://github.com/ruiqichenbiec/design-systems) 作为玻璃材质与交互动效的设计参考。相关效果由 My Tab 在本地实现，无需加载 Lens 运行库。
+
+Lens © 2026 DayDreamInAReverie · [MIT 许可证](https://github.com/ruiqichenbiec/design-systems/blob/main/LICENSE)
+
 ## 开源协议
 
 [MIT](./LICENSE)

@@ -6,6 +6,22 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.8.3 (2027-01-01)
+
+#### 视觉与对比度优化（`wallpaper.js` / `glass.css` / `style.css` / `context-menu.css` / `settings.*`）
+- **基于平均色的深浅前景自适应（`wallpaper.js`）**：新增 `applyColor()` 复用缓存的 `8×8` 平均色计算感知亮度（`0.213R + 0.715G + 0.072B < 156`），启动零额外采样切换 `html.dark-wallpaper`；关闭壁纸或切回流光时同步移除。
+- **区分浅色 / 深色壁纸样式**：将原 `.has-wallpaper` 暗色覆盖迁移至 `.dark-wallpaper`，并为浅色壁纸补充专属毛玻璃底色与白光文字阴影（`.has-wallpaper:not(.dark-wallpaper)`）；深色壁纸下仅反转内置单色品牌图标（`github.svg`、`douyin.svg`），保留彩色品牌图标与自定义图标原色。同步更新 `prefers-reduced-transparency: reduce` 深浅降级配色。
+- **浅色流光与统一透镜材质**：调整 `--pastel` 多层圆弧色带与薄荷/暖橙/粉调环境光；新增并复用 `--ink`、`--selected-ink`、`--selected`、`--edge`、`--lift`、`--depth` 变量，统一搜索框、`#engine` 按钮（`60px` 宽）、圆形快捷入口、分组栏（`28px` 圆角）、右键菜单（`190px` 宽、`18px` 圆角）、弹窗（`24px` 圆角）、底部按钮（`18px` 圆角）、开关滑块渐变及选中态样式；时钟字号改为 `clamp(68px, 8.6vh, 86px)`，补充焦点描边。
+- **首屏防空栏闪动（`style.css`）**：新增 `#groups:empty { display: none; }`，分组数据就绪前不绘制空栏。
+
+#### 设置与致谢（`settings.js` / `settings.css` / `README*.md`）
+- **搜索引擎选项图标化**：`#preferred-engine` 改用 `<selectedcontent>` 与选项内嵌本地 SVG 图标（`18×18`），补充自定义 `::picker-icon` 旋转箭头。
+- **设计致谢**：在设置「关于」分区、`README.md`（`Design credits`）及 `README.zh-CN.md`（`设计致谢`）注明参考 [Lens（透镜）素材库（`ruiqichenbiec/design-systems`）](https://github.com/ruiqichenbiec/design-systems)（© 2026 DayDreamInAReverie，MIT），并说明效果由本地实现、不加载 Lens 运行库。
+
+#### 测试与版本管理（`tests/` / `manifest.json` / `package.json`）
+- 更新 `tests/data_management.py` 校验 `#preferred-engine selectedcontent img[src="icons/youtube.svg"]`；扩展 `tests/wallpaper.py` 支持自定义测试图底色，校验深色壁纸 `html.dark-wallpaper` 与浅色壁纸（`#fffaf1`）深色文字 `rgb(31, 52, 73)`。
+- `manifest.json` 与 `package.json` 版本号由 `0.8.2` 升级至 `0.8.3`。
+
 ## v0.8.2 (2027-01-01)
 
 #### 动效库扩展（`motion.js` / `motion.css` / `home.js` / `settings.*` / `glass.css`）

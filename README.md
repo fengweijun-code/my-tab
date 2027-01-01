@@ -143,6 +143,12 @@ my-tab/
 - [Windows benchmark guide (`benchmarks/README.md`)](./benchmarks/README.md) *(Chinese)*
 - [Wallpaper experiment notes (`benchmarks/WALLPAPER.md`)](./benchmarks/WALLPAPER.md) *(Chinese)*
 
+## Design credits
+
+My Tab uses [Lens from ruiqichenbiec/design-systems on GitHub](https://github.com/ruiqichenbiec/design-systems) as a design reference for its glass surfaces and interaction animations. My Tab implements these effects locally without loading the Lens runtime.
+
+Lens © 2026 DayDreamInAReverie · [MIT License](https://github.com/ruiqichenbiec/design-systems/blob/main/LICENSE)
+
 ## License
 
 [MIT](./LICENSE)

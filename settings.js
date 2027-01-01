@@ -43,13 +43,20 @@ export function openSettings(initial = sections[0][0]) {
   controls.className = 'controls'
   controls.innerHTML = `
     <label class="preference" data-page="clock">显示时钟<input type="checkbox" role="switch" data-motion="jelly"></label>
-    <label class="preference" data-page="search">搜索引擎<select id="preferred-engine"></select></label>
+    <label class="preference" data-page="search">搜索引擎<select id="preferred-engine"><button type="button"><selectedcontent></selectedcontent></button></select></label>
     <label class="preference" data-page="links">默认分组<select id="start-group"></select></label>`
   const toggle = controls.querySelector('input')
   const engine = controls.querySelector('#preferred-engine')
   const start = controls.querySelector('#start-group')
   const error = dialog.querySelector('[role=alert]')
-  for (const [name] of engines) engine.add(new Option(name, name))
+  for (const [name] of engines) {
+    const option = new Option(name, name)
+    const logo = new Image(18, 18)
+    logo.alt = ''
+    logo.src = 'icons/' + name.toLowerCase() + '.svg'
+    option.prepend(logo)
+    engine.add(option)
+  }
   function refresh() {
     toggle.checked = !document.querySelector('time').hidden
     engine.value = localStorage.getItem('searchEngine') || engines[0][0]
@@ -103,6 +110,12 @@ export function openSettings(initial = sections[0][0]) {
         if (version !== chrome.runtime.getManifest().version) {
           panel.append(' · 请在 chrome://extensions/ 重新加载插件。')
         }
+        const credit = document.createElement('p')
+        credit.className = 'design-credit'
+        credit.innerHTML = `玻璃材质与交互动效参考
+          <a href="https://github.com/ruiqichenbiec/design-systems" target="_blank" rel="noopener noreferrer">Lens（透镜） · GitHub ↗</a>
+          <small>© 2026 DayDreamInAReverie · MIT</small>`
+        panel.append(credit)
       } else if (id === 'layout') {
         panel.textContent = '暂无布局选项'
       } else {
