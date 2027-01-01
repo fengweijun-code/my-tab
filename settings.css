@@ -90,7 +90,7 @@
 }
 .settings-panel input[role=switch]:checked::before { transform: translateX(16px); }
 @media (prefers-reduced-motion: no-preference) {
-  .settings-panel input[role=switch]::before { transition: transform 140ms ease-out; }
+  .settings-panel input[role=switch]::before { transition: transform 180ms cubic-bezier(.2,.8,.3,1.1); }
 }
 @media (forced-colors: active) {
   .settings-panel input[role=switch] { appearance: auto; }

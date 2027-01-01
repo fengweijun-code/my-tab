@@ -296,6 +296,7 @@ function setGroups(next) {
   groups = next.length ? next : defaults
   const more = document.createElement('button')
   more.id = 'new-group'
+  more.dataset.motion = 'spring'
   more.setAttribute('aria-label', '新建分组')
   more.append(symbol('新增'))
   more.onclick = () => groupEditor()
@@ -307,6 +308,7 @@ function setGroups(next) {
 function groupButton(group) {
   const button = document.createElement('button')
   button.dataset.group = group.id
+  button.dataset.motion = 'spring'
   button.setAttribute('aria-label', group.name)
   button.setAttribute('aria-description', '右键管理，拖动排序')
   button.append(symbol(group.icon))
@@ -409,6 +411,7 @@ function groupEditor(group, deleting = false) {
     if (name === '新增') continue
     const option = document.createElement('button')
     option.type = 'button'
+    option.dataset.motion = 'spring'
     option.setAttribute('aria-label', name)
     option.setAttribute('aria-pressed', name === icon)
     option.append(symbol(name))

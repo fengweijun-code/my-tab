@@ -6,6 +6,22 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.8.2 (2027-01-01)
+
+#### 动效库扩展（`motion.js` / `motion.css` / `home.js` / `settings.*` / `glass.css`）
+- **新增短反馈动画（`motion.js`）**：提供 `playMotion()` 与声明式点击委托（支持键盘激活，自动跳过禁用与默认阻止事件），包含三类基于 Web Animations API 的短反馈：
+  - `spring`（轻微回弹，`scale: .94 → 1.035 → .995 → 1`，`220ms`）
+  - `jelly`（横向拉伸/纵向压缩弹性形变，`scale: 1.07 .94 → .97 1.03 → 1.01 .99 → 1`，`260ms`）
+  - `glow`（蓝色高光 `drop-shadow(0 0 5px #69bfffaa)`，`340ms`）
+- **通道隔离与降级保护**：反馈仅占用 `scale` 或 `filter`，与进出场 `transform` / `opacity` 过渡互不干扰；同元素同通道重复触发时自动取消旧动画，`glow` 可与 `spring`/`jelly` 并行叠加；在 `prefers-reduced-motion: reduce`、页面进入后台、节点未连接或处于 `[inert]`/`[hidden]`/`[aria-disabled="true"]`/关闭弹窗内时自动跳过或取消。
+- **选择器收敛（`motion.css`）**：将进出场过渡选择器收敛为 `[data-motion="popup"]`、`[data-motion="drawer"]`、`[data-motion="menu"]`，避免与新增反馈属性冲突。
+- **业务接入与细节**：分组按钮与 `#new-group`（`home.js`）、设置导航按钮（`settings.js`）接入 `spring`（移除 `glass.css` 中 `#groups button:active` 缩放规则避免冲突）；时钟开关接入 `jelly`，滑块过渡调整为 `180ms cubic-bezier(.2,.8,.3,1.1)`（`settings.css`）；偏好/默认分组保存成功后显式触发 `glow`（失败不播放）。保留原有 `180 ms` 新标签页淡入过渡。
+
+#### 文档、协议与测试（`MOTION.md` / `tests/motion.py` / `LICENSE` / `README*.md` / `manifest.json` / `package.json`）
+- 新增 [动效使用指南（`MOTION.md`）](MOTION.md) 与 `tests/motion.py` 交互回归测试（覆盖无启动误播、重复替换、通道叠加、清理、键盘触发与保存高光、减少动态效果跳过/取消）。
+- 新增 [MIT 许可证（`LICENSE`）](LICENSE)（`Copyright (c) 2026-2027 fengweijun-code`）并更新 `README.md` / `README.zh-CN.md` 协议链接。
+- `manifest.json` 与 `package.json` 版本号由 `0.8.1` 升级至 `0.8.2`。
+
 ## v0.8.1 (2027-01-01)
 
 #### 设置抽屉与右侧布局（`settings.js` / `settings.css` / `style.css` / `home.js` / `data.js` / `wallpaper-settings.js`）

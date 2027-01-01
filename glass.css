@@ -100,7 +100,7 @@ dialog :is(input:not([type=checkbox]), select), footer button:not(:last-child):n
     transition: transform 150ms ease-out, background-color 150ms ease-out;
   }
   nav a:hover span, #add:hover span { transform: translateY(-2px); }
-  #groups button:active, #settings:active, nav a:active span, #add:active span,
+  #settings:active, nav a:active span, #add:active span,
   main form button:active { transform: scale(.94); }
 }
 @media (prefers-reduced-transparency: reduce) {

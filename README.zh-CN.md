@@ -133,7 +133,7 @@ my-tab/
 
 </details>
 
-## 相关文档与许可证
+## 相关文档
 
 - [更新日志（`CHANGELOG.md`）](./CHANGELOG.md)
 - [版本管理手册（`VERSIONING.md`）](./VERSIONING.md)
@@ -141,4 +141,6 @@ my-tab/
 - [Windows 性能测试指南（`benchmarks/README.md`）](./benchmarks/README.md)
 - [壁纸专项实验（`benchmarks/WALLPAPER.md`）](./benchmarks/WALLPAPER.md)
 
-当前仓库尚未添加 LICENSE 文件。
+## 开源协议
+
+[MIT](./LICENSE)

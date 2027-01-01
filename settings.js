@@ -1,4 +1,4 @@
-import { showDialog } from './motion.js'
+import { showDialog, playMotion } from './motion.js'
 import { changePreference } from './store.js'
 import { engines } from './search.js'
 import { groups, updateGroups } from './home.js'
@@ -42,7 +42,7 @@ export function openSettings(initial = sections[0][0]) {
   const controls = document.createElement('div')
   controls.className = 'controls'
   controls.innerHTML = `
-    <label class="preference" data-page="clock">显示时钟<input type="checkbox" role="switch"></label>
+    <label class="preference" data-page="clock">显示时钟<input type="checkbox" role="switch" data-motion="jelly"></label>
     <label class="preference" data-page="search">搜索引擎<select id="preferred-engine"></select></label>
     <label class="preference" data-page="links">默认分组<select id="start-group"></select></label>`
   const toggle = controls.querySelector('input')
@@ -73,9 +73,11 @@ export function openSettings(initial = sections[0][0]) {
     } catch {
       refresh()
       error.textContent = '保存失败，请检查存储空间或重新打开设置。'
+      return
     } finally {
       target.disabled = false
     }
+    playMotion(target, 'glow')
   }
   let cleanup
   async function display(id) {
@@ -114,6 +116,7 @@ export function openSettings(initial = sections[0][0]) {
   for (const [id, label, path] of sections) {
     const button = document.createElement('button')
     button.id = id
+    button.dataset.motion = 'spring'
     button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>${label}`
     button.onclick = () => display(id)
     choices.append(button)

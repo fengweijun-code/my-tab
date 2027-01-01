@@ -135,7 +135,7 @@ my-tab/
 
 </details>
 
-## Documentation & License
+## Documentation
 
 - [Changelog (`CHANGELOG.md`)](./CHANGELOG.md) *(Chinese)*
 - [Versioning guide (`VERSIONING.md`)](./VERSIONING.md) *(Chinese)*
@@ -143,4 +143,6 @@ my-tab/
 - [Windows benchmark guide (`benchmarks/README.md`)](./benchmarks/README.md) *(Chinese)*
 - [Wallpaper experiment notes (`benchmarks/WALLPAPER.md`)](./benchmarks/WALLPAPER.md) *(Chinese)*
 
-No `LICENSE` file has been added to this repository yet.
+## License
+
+[MIT](./LICENSE)
