@@ -85,10 +85,12 @@ def sample(ctx, mode, width):
         if(paint && fcp && input && ready && (backend==='base'||(wall.paint && wall.decode !== undefined))){
           if(document.querySelectorAll('nav a').length!==12) throw Error('Wrong fixture')
           const elapsed=performance.now()
-          await new Promise(r=>setTimeout(r,100))
-          const {cls,longTasks}=myTabProbe
-          const animated=myTabProbe.animated || document.getAnimations().some(a=>a.effect.target===document.body || a.effect.target?.id==='wall')
-          return {fp:paint.startTime,fcp:fcp.startTime,input,ready,...wall,cls,longTasks,animated:+animated,elapsed}
+          await new Promise(r=>setTimeout(r,200))
+          const {cls,longTasks,fadeEnd}=myTabProbe
+          const animated=myTabProbe.animated || document.getAnimations().some(a=>
+            !window.isTabOpening(a) && a.effect?.target?.matches('html,body,main,#wall,#wallpaper'))
+          return {fp:paint.startTime,fcp:fcp.startTime,input,ready,...wall,cls,longTasks,animated:+animated,elapsed,
+                  ...(fadeEnd !== undefined ? {fadeEnd} : {})}
         }
         await new Promise(r=>setTimeout(r,10))
       }while(performance.now()<until)

@@ -1,8 +1,19 @@
 // Installed only by the external runner, before navigation.
 (() => {
   const result = window.myTabProbe = { cls: 0, animated: 0 }
+  const isOpening = window.isTabOpening = animation =>
+    animation.effect?.target === document.body && animation.animationName === 'tab-open'
+  let started = false
+  document.addEventListener('animationend', e => {
+    if (e.target === document.body && e.animationName === 'tab-open') result.fadeEnd = performance.now()
+  }, true)
   for (const event of ['animationstart','transitionstart']) {
     document.addEventListener(event, e => {
+      if (!started && e.target === document.body && e.animationName === 'tab-open') {
+        started = true
+        const timing = document.body.getAnimations().find(isOpening)?.effect.getTiming()
+        if (timing?.duration === 180 && timing.iterations === 1 && timing.delay === 0) return
+      }
       if (e.target.matches('html,body,main,#wall,#wallpaper')) result.animated = 1
     }, true)
   }

@@ -49,7 +49,11 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
             'Extensions.loadUnpacked', {'path': str(Path('dist').resolve())})
         tab = browser.new_page()
         tab.set_default_timeout(5000)
+        tab.emulate_media(reduced_motion='no-preference')
         tab.goto('chrome://newtab/')
+        assert tab.evaluate("getComputedStyle(document.body).animationDuration") == '0.18s'
+        assert tab.evaluate("getComputedStyle(document.body).animationName") == 'tab-open'
+        assert not tab.locator('main input').is_disabled()
         index = apply_image(tab, 1600, 1200)
         assert index.pop('color') == '#1c2927'
         assert tab.evaluate('document.documentElement.style.backgroundColor') == 'rgb(28, 41, 39)'
@@ -63,7 +67,9 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
             check_image(tab, 1280, height)
         # v0.7.0 stored only the original aspect ratios.
         tab.evaluate('v => localStorage.wallpaper = JSON.stringify(v)', index)
+        tab.emulate_media(reduced_motion='reduce')
         tab.reload()
+        assert tab.evaluate("getComputedStyle(document.body).animationName") == 'none'
         check_image(tab, 1280, 960)
         color = tab.evaluate('''async () => {
           for (let i = 0; i < 100; i++) {

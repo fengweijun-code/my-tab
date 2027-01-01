@@ -3,6 +3,15 @@ body {
   font: 14px "Segoe UI", system-ui, sans-serif;
   color: #333;
 }
+/* Leave the root wallpaper color in place while content appears. */
+@keyframes tab-open {
+  /* Keep first-paint and image timing observable during the fade. */
+  from { opacity: .01; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body { animation: tab-open 180ms ease-out; }
+}
 main {
   width: min(584px, 90vw);
   margin: max(24px, calc(43dvh - 138px)) auto 40px;

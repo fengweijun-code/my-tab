@@ -39,7 +39,7 @@ const show=v=>v===null?'—':Number(v.toFixed(2)).toString()
 const delta=v=>(v>0?'+':'')+show(v)
 function table(title,rows,history,memory=false){
   const block=document.createElement('section')
-  const header=['方案','未同步','壁纸绘制','晚于首帧','读取','解码等待','FCP','完整增量','输入增量','输入就绪','长任务峰值','CLS 峰值','外网请求']
+  const header=['方案','未同步','壁纸绘制','晚于首帧','读取','解码等待','FCP','淡入结束','完整增量','输入增量','输入就绪','长任务峰值','CLS 峰值','外网请求']
   if(memory)header.push('工作集 Δ MiB')
   const h=document.createElement('h2')
   h.textContent=title+' · 每组 '+rows.base.length+' 次'
@@ -54,13 +54,13 @@ function table(title,rows,history,memory=false){
     const late=list.filter(v=>v.gap>0).length
     const requests=list.reduce((n,r)=>n+r.requests,0)
     const extra=(k,q)=>stat(list,k,q)-stat(rows.base,k,q)
-    const values=[label,key==='base'?'—':late+'/'+list.length,...['paint','gap','read','decode','fcp'].map(k=>show(stat(list,k))),delta(extra('full')),delta(extra('input')),show(stat(list,'input')),show(stat(list,'longTasks',1)),show(stat(list,'cls',1)),requests]
+    const values=[label,key==='base'?'—':late+'/'+list.length,...['paint','gap','read','decode','fcp','fadeEnd'].map(k=>show(stat(list,k))),delta(extra('full')),delta(extra('input')),show(stat(list,'input')),show(stat(list,'longTasks',1)),show(stat(list,'cls',1)),requests]
     if(memory){
       const m=d.multi[key]
       values.push(m.before===null||m.after===null?'—':delta(m.after-m.before))
     }
     for(const value of values)tr.insertCell().textContent=value
-    const metrics={fcp:'FCP',input:'输入',requests:'外网请求',cls:'CLS',longTasks:'长任务',animated:'动画'}
+    const metrics={fcp:'FCP',input:'输入',requests:'外网请求',cls:'CLS',longTasks:'长任务',animated:'额外动画'}
     if(key!=='base') Object.assign(metrics,{paint:'壁纸',gap:'时间差'})
     const fail=[], trends=[]
     for(const [k,name] of Object.entries(metrics)){

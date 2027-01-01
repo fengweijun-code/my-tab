@@ -6,6 +6,23 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.7.3 (2027-01-01)
+
+#### 改进与体验
+- **首屏开场淡入过渡（`style.css`）**：
+  - 新增 `@keyframes tab-open`（`opacity: 0.01 → 1`，`180ms ease-out`），在保留根节点壁纸底色的同时让壁纸与控件整体平滑显现；起始透明度设为 `0.01` 以维持首帧绘制与元素计时可观测。
+  - 搜索框无需等待动画结束即可直接输入；仅在 `@media (prefers-reduced-motion: no-preference)` 下启用，系统开启「减少动态效果」时直接显示。
+
+#### 性能探针与测试（`PERFORMANCE.md` / `benchmarks/` / `tests/wallpaper.py`）
+- **区分开场淡入与额外动画（`probe.js` / `wallpaper.py`）**：
+  - `probe.js` 新增 `window.isTabOpening` 与单次豁免校验（仅放行 `body` 上 `duration: 180`、`iterations: 1`、`delay: 0` 的一次 `tab-open` 动画），并监听 `animationend` 单独记录淡入结束时间 `fadeEnd`。
+  - `wallpaper.py` 将采样等待窗口由 `100 ms` 调整至 `200 ms`（与常规场景统一），确保覆盖 180 ms 淡入完成；活跃动画检查排除 `isTabOpening()`。
+- **报告与文档更新（`report.html` / `wallpaper.html` / `PERFORMANCE.md`）**：
+  - 将「整页或壁纸动画」指标明确为「额外整页或壁纸动画」，并在报告中新增 `fadeEnd`（淡入结束时间）列；`PERFORMANCE.md` 同步说明壁纸绘制时间不含等待淡入结束的时间及 `fadeEnd` 口径。
+- **端到端测试与版本管理（`tests/wallpaper.py` / `manifest.json` / `package.json`）**：
+  - `tests/wallpaper.py` 增加 `prefers-reduced-motion: no-preference` 下 `tab-open`（`0.18s`）与输入框立即可用断言，以及 `reduce` 模式下禁用动画断言。
+  - `manifest.json` 与 `package.json` 版本号由 `0.7.2` 升级至 `0.7.3`。
+
 ## v0.7.2 (2027-01-01)
 
 #### 改进与修复

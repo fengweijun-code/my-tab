@@ -31,7 +31,7 @@ const [data,baseline]=JSON.parse($('#payload').textContent)
 let ref=baseline, selected=Object.keys(data.cases)[0]
 /*CRITERIA*/
 const names={offline:'断网日常',multi:'20 页 · 切换',memory:'切换前后',empty:'空白',light:'轻度',daily:'日常',heavy:'重度',large:'千站点',single:'单组压力',native:'Chrome 原生'}
-const labels={longTasks:'首屏长任务',animated:'整页或壁纸动画',backgroundCPU:'后台主线程忙碌率（%）',before:'切换前堆（MiB）',after:'切换后堆（MiB）',fcp:'首次内容绘制',input:'输入就绪',ready:'核心 DOM 就绪',icons:'图标与布局',switch:'切换分组',tab:'自动打开至 DOM 加载',heap:'JS 堆（MiB）',cls:'布局偏移',requests:'HTTP(S) 请求数'}
+const labels={longTasks:'首屏长任务',animated:'额外整页或壁纸动画',fadeEnd:'开场淡入结束（ms）',backgroundCPU:'后台主线程忙碌率（%）',before:'切换前堆（MiB）',after:'切换后堆（MiB）',fcp:'首次内容绘制',input:'输入就绪',ready:'核心 DOM 就绪',icons:'图标与布局',switch:'切换分组',tab:'自动打开至 DOM 加载',heap:'JS 堆（MiB）',cls:'布局偏移',requests:'HTTP(S) 请求数'}
 const fmt=n=>Number.isFinite(n)?+n.toFixed(4):'—'
 function stats(rows,key) {
   if(!rows) return []
