@@ -6,6 +6,19 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.7.2 (2027-01-01)
+
+#### 改进与修复
+- **壁纸首屏底色与前景样式（`wallpaper.js` / `wallpaper-settings.js` / `build.mjs` / `style.css`）**：
+  - `build.mjs` 为 `<head>` 中的壁纸脚本增加 `blocking="render"`，确保首帧绘制前即可应用背景底色与前景样式类，消除白屏闪动与文字颜色跳变。
+  - 新增 `wallpaperColor()`：导入壁纸时在 `8×8` 画布上采样当前可见中心裁切区域（`#fafbfc` 底色填充）并计算平均 RGB 十六进制色值，仅随索引存入 `localStorage`（`wallpaper`），不额外保存图片。
+  - `refresh()` 在等待 IndexedDB 读取前同步设置 `document.documentElement` 的 `.has-wallpaper` 类与 `backgroundColor`（无缓存色时默认中性灰 `#60656d`）；`style.css` 将 `#wallpaper ~` 选择器改为 `.has-wallpaper`，首帧即生效白字阴影与毛玻璃按钮样式。
+  - **旧缓存无感兼容**：缺少 `color` 的旧壁纸在高清图解码挂载后通过 `requestIdleCallback()` 自动计算并回填颜色（校验索引未变更且异常不影响壁纸显示），无需重新选图；恢复默认时同步清除底色与 `.has-wallpaper`。
+
+#### 测试与版本管理（`tests/wallpaper.py` / `manifest.json` / `package.json`）
+- 扩展 `tests/wallpaper.py`：使用 `#1c2927` 实色测试图校验导入时底色提取与根节点样式、旧索引去除 `color` 后的空闲回填（允许有损 JPEG `±3` 通道误差）与刷新持久化，以及恢复默认后的底色和类名清理。
+- `manifest.json` 与 `package.json` 版本号由 `0.7.1` 升级至 `0.7.2`。
+
 ## v0.7.1 (2027-01-01)
 
 #### 性能优化与改进

@@ -1,4 +1,4 @@
-import { saveWallpaper, targetSize, selectSize, sizeIndex } from './wallpaper.js'
+import { saveWallpaper, targetSize, selectSize, sizeIndex, wallpaperColor } from './wallpaper.js'
 
 async function prepare(file) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 25 * 1024 ** 2)
@@ -38,7 +38,7 @@ async function prepare(file) {
     if (cover <= limit && w * h <= width * height * cover ** 2 * 0.95) {
       await encode(w, h, true)
     }
-    return variants
+    return { variants, color: wallpaperColor(source) }
   } finally {
     source.close()
     canvas.width = canvas.height = 0
@@ -76,6 +76,7 @@ export function openWallpaper(back) {
   const reset = find('.delete')
   const status = find('[role=status]')
   let variants = []
+  let color
   let url
   let saving = false
   reset.disabled = !localStorage.getItem('wallpaper')
@@ -86,7 +87,9 @@ export function openWallpaper(back) {
     input.disabled = apply.disabled = reset.disabled = true
     status.textContent = '正在处理图片…'
     try {
-      variants = await prepare(file)
+      const prepared = await prepare(file)
+      variants = prepared.variants
+      color = prepared.color
       if (!dialog.open) return
       const [w, h] = targetSize()
       const size = selectSize(sizeIndex(variants))
@@ -112,7 +115,7 @@ export function openWallpaper(back) {
     saving = true
     input.disabled = apply.disabled = reset.disabled = true
     try {
-      await saveWallpaper(items)
+      await saveWallpaper(items, color)
       dialog.close()
     } catch {
       status.textContent = '保存失败，请检查本地存储空间。'

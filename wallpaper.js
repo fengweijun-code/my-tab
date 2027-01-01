@@ -46,8 +46,30 @@ export function sizeIndex(variants) {
   return { sizes, crop }
 }
 
-export async function saveWallpaper(variants) {
-  const index = JSON.stringify({ id: crypto.randomUUID(), ...sizeIndex(variants) })
+// Average the visible center crop once. Only the resulting color is stored.
+export function wallpaperColor(source) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 8
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const w = source.naturalWidth || source.width
+  const h = source.naturalHeight || source.height
+  const scale = Math.max(innerWidth / w, innerHeight / h) || 1
+  const sw = innerWidth / scale || w
+  const sh = innerHeight / scale || h
+  ctx.fillStyle = '#fafbfc'
+  ctx.fillRect(0, 0, 8, 8)
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(source, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 8, 8)
+  const pixels = ctx.getImageData(0, 0, 8, 8).data
+  const rgb = [0, 0, 0]
+  for (let i = 0; i < pixels.length; i += 4) {
+    for (let c = 0; c < 3; c++) rgb[c] += pixels[i + c]
+  }
+  return '#' + rgb.map(sum => Math.round(sum / 64).toString(16).padStart(2, '0')).join('')
+}
+
+export async function saveWallpaper(variants, color) {
+  const index = JSON.stringify({ id: crypto.randomUUID(), color, ...sizeIndex(variants) })
   await images('readwrite', store => {
     store.clear()
     for (const { size, blob } of variants) store.put(blob, size)
@@ -59,13 +81,18 @@ export async function saveWallpaper(variants) {
 
 async function refresh() {
   const index = localStorage.getItem(key)
+  const root = document.documentElement
+  root.classList.toggle('has-wallpaper', Boolean(index))
   if (!index) {
+    root.style.removeProperty('background-color')
     revision++
     displayed = ''
     document.getElementById('wallpaper')?.remove()
     return
   }
   const metadata = JSON.parse(index)
+  // Set the initial background before yielding to IndexedDB.
+  root.style.backgroundColor = metadata.color || '#60656d'
   const size = selectSize(metadata)
   const next = metadata.id + ':' + size
   if (displayed === next) {
@@ -92,6 +119,21 @@ async function refresh() {
     else document.body.prepend(img)
     displayed = next
     if (!previous) await img.decode()
+    if (!metadata.color) {
+      // Backfill older caches after paint without re-encoding any wallpaper.
+      requestIdleCallback(() => {
+        if (!img.isConnected || localStorage.getItem(key) !== index) return
+        try {
+          metadata.color = wallpaperColor(img)
+          if (localStorage.getItem(key) === index) {
+            localStorage.setItem(key, JSON.stringify(metadata))
+            root.style.backgroundColor = metadata.color
+          }
+        } catch {
+          // Color caching is optional. Keep the decoded wallpaper visible.
+        }
+      })
+    }
   } catch (error) {
     if (img.isConnected) {
       img.remove()

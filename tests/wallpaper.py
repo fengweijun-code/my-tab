@@ -12,6 +12,9 @@ def apply_image(page, width, height):
       const canvas = document.createElement('canvas')
       canvas.width = w
       canvas.height = h
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#1c2927'
+      ctx.fillRect(0, 0, w, h)
       const blob = await new Promise(resolve => canvas.toBlob(resolve))
       const data = new DataTransfer()
       data.items.add(new File([blob], 'fixture.png', {type:'image/png'}))
@@ -48,6 +51,8 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
         tab.set_default_timeout(5000)
         tab.goto('chrome://newtab/')
         index = apply_image(tab, 1600, 1200)
+        assert index.pop('color') == '#1c2927'
+        assert tab.evaluate('document.documentElement.style.backgroundColor') == 'rgb(28, 41, 39)'
         assert index.pop('crop') == [1280, 720]
         check_image(tab, 1280, 720)
         cdp = browser.new_cdp_session(tab)
@@ -60,6 +65,19 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
         tab.evaluate('v => localStorage.wallpaper = JSON.stringify(v)', index)
         tab.reload()
         check_image(tab, 1280, 960)
+        color = tab.evaluate('''async () => {
+          for (let i = 0; i < 100; i++) {
+            const {color} = JSON.parse(localStorage.wallpaper)
+            if (color) return color
+            await new Promise(resolve => setTimeout(resolve, 25))
+          }
+        }''')
+        # Legacy colors come from the lossy JPEG, not the original PNG.
+        rgb = tuple(bytes.fromhex(color[1:]))
+        assert all(abs(a - b) <= 3 for a, b in zip(rgb, (28, 41, 39))), color
+        tab.reload()
+        check_image(tab, 1280, 960)
+        assert tab.evaluate('document.documentElement.style.backgroundColor') == f'rgb{rgb}'
         assert 'crop' not in apply_image(tab, 1600, 900)
         check_image(tab, 1280, 720)
         assert 'crop' not in apply_image(tab, 640, 480)
@@ -69,6 +87,8 @@ with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwrig
         tab.click('dialog .delete')
         tab.wait_for_selector('#wallpaper', state='detached')
         assert not tab.evaluate('localStorage.wallpaper')
-        print('wallpaper crop, resize, legacy index, small image and reset OK')
+        assert not tab.evaluate('document.documentElement.style.backgroundColor')
+        assert not tab.evaluate("document.documentElement.classList.contains('has-wallpaper')")
+        print('wallpaper color, crop, resize, legacy index, small image and reset OK')
     finally:
         browser.close()
