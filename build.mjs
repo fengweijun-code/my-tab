@@ -58,7 +58,7 @@ const page = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>新标签页</title>
-  <script type="module" async src="wallpaper.js"></script>
+  <script type="module" async fetchpriority="high" src="wallpaper.js"></script>
   <style>${css}</style>
 </head>
 <body>

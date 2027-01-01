@@ -6,6 +6,21 @@
 
 > **说明**：`v0.2.0` 与 `v0.2.1` 为开发阶段整理记录，无独立提交或标签；本仓库首个正式提交为 `v0.1.0`（`c0ed3a5`）。`v0.2.2` 发布说明涵盖自 `v0.1.0` 以来的全部累计变更。
 
+## v0.7.1 (2027-01-01)
+
+#### 性能优化与改进
+- **壁纸按屏幕比例预裁剪（`wallpaper-settings.js` / `wallpaper.js`）**：
+  - 导入壁纸时保留原比例多档 JPEG（`1920 / 2560 / 3840` + `cover`），新增 `encode()` 居中裁剪逻辑；仅当原图分辨率足够（`cover <= limit`）且可减少至少 **5%** 解码像素时，额外生成一张与屏幕物理尺寸（`targetSize()`）一致的裁剪 JPEG，避免近比例或小图产生冗余副本。
+  - 新增 `sizeIndex()` 在 `localStorage`（`wallpaper`）中分别记录原比例尺寸列表 `sizes` 与可选裁剪尺寸 `crop`；新增 `selectSize()` 在渲染与预览时共用选档逻辑——仅当 `crop` 与当前物理尺寸一致且窗口比例会按 `object-fit: cover` 裁切同侧边缘时启用裁剪图，否则回退至原比例缓存，避免窗口缩放或换屏时损失可见区域。
+- **加快壁纸加载与解码启动（`build.mjs` / `wallpaper.js`）**：
+  - `build.mjs` 为 `<head>` 中的壁纸脚本增加 `fetchpriority="high"`。
+  - `wallpaper.js` 的 `images()` 调整为只读事务在 `result.onsuccess` 时立即 resolve 以尽早启动图片解码；写入事务仍等待 `tx.oncomplete` 提交完成。
+- **兼容性**：兼容 `v0.7.0` 仅含 `sizes` 的壁纸索引格式；已有壁纸需重新选择原图并点击应用后才会生成预裁剪缓存。
+
+#### 测试与版本管理（`tests/wallpaper.py` / `manifest.json` / `package.json`）
+- 新增 `tests/wallpaper.py` 端到端 Playwright 测试（隔离临时 Chrome 配置），覆盖预裁剪生成、窗口缩放切换回原比例与裁剪图、`v0.7.0` 旧索引兼容、等比图与小图跳过裁剪及恢复默认清理。
+- `manifest.json` 与 `package.json` 版本号由 `0.7.0` 升级至 `0.7.1`。
+
 ## v0.7.0 (2027-01-01)
 
 #### 新增功能

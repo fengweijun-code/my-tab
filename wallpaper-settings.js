@@ -1,4 +1,4 @@
-import { saveWallpaper, targetSize } from './wallpaper.js'
+import { saveWallpaper, targetSize, selectSize, sizeIndex } from './wallpaper.js'
 
 async function prepare(file) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 25 * 1024 ** 2)
@@ -11,22 +11,32 @@ async function prepare(file) {
     const [w, h] = targetSize()
     const limit = Math.min(1, 8192 / Math.max(width, height), Math.sqrt(16000000 / (width * height)))
     const scales = [1920, 2560, 3840].map(edge => edge / Math.max(width, height))
-    scales.push(Math.max(w / width, h / height))
+    const cover = Math.max(w / width, h / height)
+    scales.push(cover)
     const variants = []
-    for (const scale of scales.sort((a, b) => a - b)) {
-      const x = Math.ceil(width * Math.min(limit, scale))
-      const y = Math.ceil(height * Math.min(limit, scale))
-      const last = variants.at(-1)?.size
-      if (last && last[0] === x && last[1] === y) continue
+    async function encode(x, y, cropped = false) {
       canvas.width = x
       canvas.height = y
       ctx.fillStyle = '#fafbfc'
       ctx.fillRect(0, 0, x, y)
       ctx.imageSmoothingQuality = 'high'
-      ctx.drawImage(source, 0, 0, x, y)
+      const sw = cropped ? w / cover : width
+      const sh = cropped ? h / cover : height
+      ctx.drawImage(source, (width - sw) / 2, (height - sh) / 2, sw, sh, 0, 0, x, y)
       const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88))
       if (!blob) throw new Error('图片转换失败，请换一张图片。')
-      variants.push({ size: [x, y], blob })
+      variants.push({ size: [x, y], blob, cropped })
+    }
+    for (const scale of scales.sort((a, b) => a - b)) {
+      const x = Math.ceil(width * Math.min(limit, scale))
+      const y = Math.ceil(height * Math.min(limit, scale))
+      const last = variants.at(-1)?.size
+      if (last && last[0] === x && last[1] === y) continue
+      await encode(x, y)
+    }
+    // Avoid an extra JPEG for near-matching aspect ratios or undersized images.
+    if (cover <= limit && w * h <= width * height * cover ** 2 * 0.95) {
+      await encode(w, h, true)
     }
     return variants
   } finally {
@@ -79,8 +89,9 @@ export function openWallpaper(back) {
       variants = await prepare(file)
       if (!dialog.open) return
       const [w, h] = targetSize()
-      const selected = variants.find(({ size: [x, y] }) => x >= w && y >= h)
-      const { size, blob } = selected || variants.at(-1)
+      const size = selectSize(sizeIndex(variants))
+      const { blob } = variants.find(v => v.size === size)
+      const selected = size[0] >= w && size[1] >= h
       if (url) URL.revokeObjectURL(url)
       const img = new Image()
       img.alt = '壁纸预览'

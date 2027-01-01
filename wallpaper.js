@@ -14,7 +14,9 @@ async function images(mode, run) {
       const tx = db.transaction('images', mode)
       tx.onabort = () => reject(tx.error)
       const result = run(tx.objectStore('images'))
-      tx.oncomplete = () => resolve(result?.result)
+      // Image decoding can start at read success. Writes must wait for commit.
+      if (mode === 'readonly') result.onsuccess = () => resolve(result.result)
+      else tx.oncomplete = () => resolve()
     })
   } finally {
     db.close()
@@ -26,9 +28,26 @@ export function targetSize() {
           Math.ceil(Math.max(screen.height, innerHeight) * devicePixelRatio)]
 }
 
+// Only use a crop if the viewport would hide the same edges with object-fit: cover.
+export function selectSize({ sizes, crop }) {
+  const [width, height] = targetSize()
+  const full = sizes.find(([w, h]) => w >= width && h >= height) || sizes.at(-1)
+  if (!crop || crop[0] !== width || crop[1] !== height) return full
+  const sourceAspect = full[0] / full[1]
+  const screenAspect = width / height
+  const viewAspect = innerWidth / innerHeight
+  if (sourceAspect < screenAspect) return viewAspect >= screenAspect ? crop : full
+  return viewAspect <= screenAspect ? crop : full
+}
+
+export function sizeIndex(variants) {
+  const sizes = variants.filter(v => !v.cropped).map(v => v.size)
+  const crop = variants.find(v => v.cropped)?.size
+  return { sizes, crop }
+}
+
 export async function saveWallpaper(variants) {
-  // Commit all sizes together. Only the size index is needed before the first read.
-  const index = JSON.stringify({ id: crypto.randomUUID(), sizes: variants.map(v => v.size) })
+  const index = JSON.stringify({ id: crypto.randomUUID(), ...sizeIndex(variants) })
   await images('readwrite', store => {
     store.clear()
     for (const { size, blob } of variants) store.put(blob, size)
@@ -46,10 +65,9 @@ async function refresh() {
     document.getElementById('wallpaper')?.remove()
     return
   }
-  const { id, sizes } = JSON.parse(index)
-  const [width, height] = targetSize()
-  const size = sizes.find(([w, h]) => w >= width && h >= height) || sizes.at(-1)
-  const next = id + ':' + size
+  const metadata = JSON.parse(index)
+  const size = selectSize(metadata)
+  const next = metadata.id + ':' + size
   if (displayed === next) {
     revision++
     return

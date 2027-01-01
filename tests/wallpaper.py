@@ -1,0 +1,74 @@
+"""Run after npm run build. Exercise the installed extension in an isolated Chrome profile."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from playwright.sync_api import sync_playwright
+
+
+def apply_image(page, width, height):
+    page.click('#settings')
+    page.click('#background')
+    page.locator('dialog input[type=file]').evaluate("""async (input, [w,h]) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const blob = await new Promise(resolve => canvas.toBlob(resolve))
+      const data = new DataTransfer()
+      data.items.add(new File([blob], 'fixture.png', {type:'image/png'}))
+      input.files = data.files
+      input.dispatchEvent(new Event('change'))
+    }""", [width, height])
+    page.click('#wall-apply')
+    page.wait_for_selector('dialog', state='detached')
+    return page.evaluate('JSON.parse(localStorage.wallpaper)')
+
+
+def check_image(page, width, height):
+    actual = page.evaluate("""async expected => {
+      for (let i=0; i<100; i++) {
+        const img = document.getElementById('wallpaper')
+        if (img?.naturalWidth === expected[0] && img.naturalHeight === expected[1]) return expected
+        await new Promise(resolve => setTimeout(resolve, 25))
+      }
+      const img = document.getElementById('wallpaper')
+      return [img?.naturalWidth, img?.naturalHeight]
+    }""", [width, height])
+    assert actual == [width, height], actual
+
+
+with TemporaryDirectory(dir='benchmarks', prefix='mytab-') as tmp, sync_playwright() as pw:
+    browser = pw.chromium.launch_persistent_context(
+        str(Path(tmp).resolve()), channel='chrome', headless=True,
+        viewport=dict(width=1280, height=720), device_scale_factor=1,
+        ignore_default_args=['--disable-extensions'], args=['--enable-unsafe-extension-debugging'])
+    try:
+        browser.browser.new_browser_cdp_session().send(
+            'Extensions.loadUnpacked', {'path': str(Path('dist').resolve())})
+        tab = browser.new_page()
+        tab.set_default_timeout(5000)
+        tab.goto('chrome://newtab/')
+        index = apply_image(tab, 1600, 1200)
+        assert index.pop('crop') == [1280, 720]
+        check_image(tab, 1280, 720)
+        cdp = browser.new_cdp_session(tab)
+        for width, height in [(800, 960), (1280, 720)]:
+            cdp.send('Emulation.setDeviceMetricsOverride', dict(
+                width=width, height=700, screenWidth=1280, screenHeight=720,
+                deviceScaleFactor=1, mobile=False))
+            check_image(tab, 1280, height)
+        # v0.7.0 stored only the original aspect ratios.
+        tab.evaluate('v => localStorage.wallpaper = JSON.stringify(v)', index)
+        tab.reload()
+        check_image(tab, 1280, 960)
+        assert 'crop' not in apply_image(tab, 1600, 900)
+        check_image(tab, 1280, 720)
+        assert 'crop' not in apply_image(tab, 640, 480)
+        check_image(tab, 640, 480)
+        tab.click('#settings')
+        tab.click('#background')
+        tab.click('dialog .delete')
+        tab.wait_for_selector('#wallpaper', state='detached')
+        assert not tab.evaluate('localStorage.wallpaper')
+        print('wallpaper crop, resize, legacy index, small image and reset OK')
+    finally:
+        browser.close()
